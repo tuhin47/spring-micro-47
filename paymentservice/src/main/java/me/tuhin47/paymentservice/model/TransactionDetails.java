@@ -23,6 +23,7 @@ public class TransactionDetails extends UserDateAudit<String> {
     private static final long serialVersionUID = 364934052767700643L;
     @Id
     @Column(length = 36, nullable = false, unique = true, updatable = false)
+    @Builder.Default
     private String id = UUID.randomUUID().toString();
 
     @Column(name = "ORDER_ID", nullable = false, updatable = false)
@@ -30,6 +31,7 @@ public class TransactionDetails extends UserDateAudit<String> {
 
     @Column(name = "MODE", nullable = false, length = 20)
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private PaymentMode paymentMode = PaymentMode.CASH;
 
     @Column(name = "REFERENCE_NUMBER")
