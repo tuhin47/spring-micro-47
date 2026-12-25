@@ -90,7 +90,7 @@
                         <DOMAIN_PORT>8888</DOMAIN_PORT>
                         <DOMAIN_SCHEME>http</DOMAIN_SCHEME>
                         <ENVIRONMENT>production</ENVIRONMENT>
-                        <EUREKA_PATH>/registry</EUREKA_PATH>
+                        <EUREKA_CONTEXT_PATH>/registry</EUREKA_CONTEXT_PATH>
                         <EUREKA_SERVER_ADDRESS>http://serviceregistry:8761/registry/eureka</EUREKA_SERVER_ADDRESS>
                         <IMAGE_TAG>0.7.1</IMAGE_TAG>
                         <KC_HTTP_RELATIVE_PATH>sso</KC_HTTP_RELATIVE_PATH>

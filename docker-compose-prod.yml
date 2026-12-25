@@ -16,7 +16,7 @@ services:
     networks:
       - backend
     environment:
-      - EUREKA_PATH
+      - EUREKA_CONTEXT_PATH
       - LOG_PATH=/tmp/logs/serviceregistry/
 
   configserver:

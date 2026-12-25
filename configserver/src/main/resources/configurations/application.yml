@@ -5,7 +5,7 @@ eureka:
     fetch-registry: true
     register-with-eureka: true
     service-url:
-      defaultZone: ${EUREKA_SERVER_ADDRESS:http://127.0.0.1:8761/eureka}
+      defaultZone: ${EUREKA_SERVER_ADDRESS:http://127.0.0.1:8761/registry/eureka}
 server:
   ssl:
     enabled: false
