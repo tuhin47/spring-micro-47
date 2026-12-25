@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: CONFIG-SERVER
+  threads:
+    virtual:
+      enabled: true
   profiles:
     active: native
   cloud:
