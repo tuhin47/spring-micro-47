@@ -104,16 +104,6 @@ services:
       timeout: 20s
       retries: 10
 
-  jaeger-service:
-    image: jaegertracing/all-in-one:1.65.0
-    ports:
-      - "16686:16686"
-      - "6831:6831/udp"
-      - "6832:6832/udp"
-      - "14250"
-    networks:
-      - backend
-
   keycloak:
     container_name: keycloak
     image: keycloak/keycloak:25.0.6
@@ -150,6 +140,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
   proxy:
     container_name: gateway
     build:
@@ -167,6 +158,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
   localstack:
     container_name: localstack
     profiles:
@@ -228,20 +220,6 @@ services:
     networks:
       - backend
 
-  redis:
-    image: redis
-    container_name: redis
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-    networks:
-      - backend
-
   testservice:
     container_name: testservice
     profiles:
@@ -252,30 +230,4 @@ services:
     image: tuhin47/testservice:${IMAGE_TAG}
     networks:
       - backend
-
-  tracing:
-    image: tuhin/opentelemetry-collector:${IMAGE_TAG}
-    build:
-      context: ./otel
-      dockerfile: ./Dockerfile
-    ports:
-      - "4317:4317"
-    networks:
-      - backend
-
-  zipkin:
-    image: openzipkin/zipkin
-    container_name: zipkin
-    environment:
-      - STORAGE_TYPE=mem
-    ports:
-      - "9411:9411"
-    networks:
-      - backend
-    healthcheck:
-      test: [ "CMD", "wget", "-q", "-O", "-", "http://zipkin:9411/health" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
 

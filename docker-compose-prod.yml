@@ -9,12 +9,15 @@ services:
     ports:
       - "8761:8761"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/actuator/health" ]
+      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/registry/actuator/health" ]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
       - backend
+    environment:
+      - EUREKA_PATH
+      - LOG_PATH=/tmp/logs/serviceregistry/
 
   configserver:
     build:
@@ -26,6 +29,7 @@ services:
     environment:
       - EUREKA_SERVER_ADDRESS
       - METRICS_URL
+      - LOG_PATH=/tmp/logs/configserver/
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://configserver:9296/actuator/health" ]
       interval: 10s
@@ -164,24 +168,6 @@ services:
     networks:
       - backend
 
-  configserver:
-    build:
-      context: configserver
-      dockerfile: ../Dockerfile
-    image: tuhin47/configserver:${IMAGE_TAG}
-    ports:
-      - "9296:9296"
-    environment:
-      - EUREKA_SERVER_ADDRESS
-      - LOG_PATH=/tmp/logs/configserver/
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://configserver:9296/actuator/health" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - backend
-
   orderservice:
     build:
       context: orderservice
@@ -312,25 +298,6 @@ services:
         condition: service_healthy
     networks:
       - backend
-
-  serviceregistry:
-    build:
-      context: service-registry
-      dockerfile: ../Dockerfile
-    image: tuhin47/serviceregistry:${IMAGE_TAG}
-    ports:
-      - "8761:8761"
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8761/registry/actuator/health" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - backend
-    environment:
-      - EUREKA_PATH
-      - LOG_PATH=/tmp/logs/serviceregistry/
-
 
   build_all:
     image: maven:3.9-eclipse-temurin-25

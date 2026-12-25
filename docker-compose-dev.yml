@@ -9,7 +9,7 @@ services:
     working_dir: /app
     command: sh /script/run.sh
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/actuator/health" ]
+      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/registry/actuator/health" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -25,6 +25,7 @@ services:
     environment:
       - DEUBG_PORT=18761
       - LOG_PATH=/tmp/logs/serviceregistry/
+      - EUREKA_PATH
 
   configserver:
     build:
@@ -195,34 +196,6 @@ services:
       - $MAVEN_REPO:/root/.m2/repository
       - $PROJECT_PATH/logs:/tmp/logs
 
-  configserver:
-    build:
-      context: configserver
-      dockerfile: ../dev.Dockerfile
-    image: tuhin47/configserver:dev
-    container_name: configserver
-    ports:
-      - "9296:9296"
-      - "19296:19296"
-    environment:
-      - DEUBG_PORT=19296
-      - EUREKA_SERVER_ADDRESS
-      - LOG_PATH=/tmp/logs/configserver/
-    working_dir: /app
-    command: sh /script/run.sh
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://configserver:9296/actuator/health" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - backend
-    volumes:
-      - $PROJECT_PATH/configserver:/app
-      - $MAVEN_REPO:/root/.m2/repository
-      - $PROJECT_PATH/logs:/tmp/logs
-
-
   orderservice:
     build:
       context: orderservice
@@ -360,33 +333,6 @@ services:
       - $PROJECT_PATH/productservice:/app
       - $PROJECT_PATH/logs:/tmp/logs
       - $MAVEN_REPO:/root/.m2/repository
-
-  serviceregistry:
-    build:
-      context: service-registry
-      dockerfile: ../dev.Dockerfile
-    image: 'tuhin47/serviceregistry:dev'
-    container_name: serviceregistry
-    working_dir: /app
-    command: sh /script/run.sh
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8761/registry/actuator/health" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    ports:
-      - "8761:8761"
-      - "18761:18761"
-    networks:
-      - backend
-    volumes:
-      - $PROJECT_PATH/service-registry:/app
-      - $MAVEN_REPO:/root/.m2/repository
-      - $PROJECT_PATH/logs:/tmp/logs
-    environment:
-      - DEUBG_PORT=18761
-      - LOG_PATH=/tmp/logs/serviceregistry/
-      - EUREKA_PATH
 
   axonserver:
     extends:
