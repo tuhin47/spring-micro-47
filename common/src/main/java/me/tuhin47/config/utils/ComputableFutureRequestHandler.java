@@ -5,6 +5,7 @@ import io.micrometer.tracing.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.tuhin47.payload.response.BaseResponse;
+import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -14,25 +15,27 @@ import org.springframework.web.context.request.RequestContextHolder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+
+import static org.springframework.beans.factory.config.ConfigurableBeanFactory.SCOPE_PROTOTYPE;
 
 @Slf4j
 @RequiredArgsConstructor
 @Component
+@Scope(value = SCOPE_PROTOTYPE)
 public class ComputableFutureRequestHandler {
 
     private final Tracer tracer;
-    private List<CompletableFuture> completableFutures;
+    private final List<CompletableFuture> completableFutures = new ArrayList<>();
+    private boolean throwError = true;
 
     public void init() {
-        completableFutures = new ArrayList<>();
+        completableFutures.clear();
     }
 
     public <T extends BaseResponse> CompletableFuture<ResponseEntity<T>> addResponse(Supplier<ResponseEntity<T>> response) {
-        if (completableFutures == null) {
-            this.init();
-        }
         CompletableFuture<ResponseEntity<T>> computableFutureResponse = getComputableFutureResponse(response);
         completableFutures.add(computableFutureResponse);
         return computableFutureResponse;
@@ -40,23 +43,53 @@ public class ComputableFutureRequestHandler {
 
 
     public List<BaseResponse> getResponseList() {
-        return getResponseList(HttpStatus.OK);
+        return getResponseList(HttpStatus.OK, true);
     }
 
-    public List<BaseResponse> getResponseList(HttpStatus status) {
-        joinAll();
-        List<BaseResponse> result = completableFutures.stream().map(future -> getResponseFromResponseEntity(future, status))
-                                                      .collect(Collectors.toList());
-        destroy();
-        return result;
+    public List<BaseResponse> getResponseList(boolean throwError) {
+        return getResponseList(HttpStatus.OK, throwError);
+    }
+
+    public List<BaseResponse> getResponseList(HttpStatus status, boolean throwError) {
+        try {
+            this.throwError = throwError;
+            joinAll();
+            return completableFutures.stream().map(future -> {
+                                         try {
+                                             return getResponseFromResponseEntity(future, status);
+                                         } catch (CompletionException exception) {
+                                             if (throwError) {
+                                                 throw exception;
+                                             }
+                                             return null;
+                                         }
+                                     })
+                                     .collect(Collectors.toList());
+        } finally {
+            destroy();
+        }
     }
 
     public void joinAll() {
-        CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0])).join();
+        try {
+            CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0])).join();
+        } catch (CompletionException exception) {
+            if (throwError) {
+                Throwable cause = exception.getCause();
+                if (cause instanceof RuntimeException runtimeException) {
+                    throw runtimeException;
+                }
+                if (cause instanceof Error error) {
+                    throw error;
+                }
+                throw exception;
+            }
+
+        }
     }
 
     public void destroy() {
-        completableFutures = null;
+        completableFutures.clear();
     }
 
     public static BaseResponse getResponseFromResponseEntity(CompletableFuture<ResponseEntity<BaseResponse>> responseFuture, HttpStatus status) {
