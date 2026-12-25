@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @CircuitBreaker(name = "external", fallbackMethod = "fallback")
-@FeignClient(name = "PRODUCT-SERVICE/product", configuration = FeignConfig.class)
+@FeignClient(name = "PRODUCT-SERVICE", path = "/product", configuration = FeignConfig.class)
 public interface ProductService extends FeignService {
 
     @PutMapping("/reduceQuantity/{id}")

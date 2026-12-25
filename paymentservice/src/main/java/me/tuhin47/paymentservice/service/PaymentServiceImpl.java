@@ -8,6 +8,7 @@ import me.tuhin47.paymentservice.model.TransactionDetails;
 import me.tuhin47.paymentservice.payload.TransactionDetailsMapper;
 import me.tuhin47.paymentservice.repository.TransactionDetailsRepository;
 import org.springframework.stereotype.Service;
+import static me.tuhin47.config.exception.common.PaymentServiceExceptions.PAYMENT_NOT_FOUND_BY_ORDERID;
 
 @Service
 @Slf4j
@@ -33,8 +34,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentResponse getPaymentDetailsByOrderId(String orderId) {
 
         TransactionDetails transactionDetails = transactionDetailsRepository.findByOrderId(orderId)
-                                                                            .orElseThrow();
-
+                                                                            .orElseThrow(() -> PAYMENT_NOT_FOUND_BY_ORDERID.apply(orderId));
         return transactionDetailsMapper.toDto(transactionDetails);
     }
 }

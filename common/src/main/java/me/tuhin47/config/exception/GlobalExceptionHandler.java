@@ -255,7 +255,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler imple
     }
 
     @Override
-//    @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleException(Exception e) {
         return buildResponseEntity(new ApiError(HttpStatus.INTERNAL_SERVER_ERROR), e);
     }
