@@ -26,8 +26,6 @@ services:
     ports:
       - "4317:4317"
       - "4318:4318"
-    volumes:
-      - ./otel/config.yaml:/etc/otelcol/config.yaml:ro
     networks:
       - backend
 
