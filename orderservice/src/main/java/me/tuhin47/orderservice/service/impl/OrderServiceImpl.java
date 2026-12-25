@@ -14,6 +14,7 @@ import me.tuhin47.orderservice.payload.response.OrderResponseWithDetails;
 import me.tuhin47.orderservice.repository.OrderRepository;
 import me.tuhin47.orderservice.service.OrderService;
 import me.tuhin47.payload.response.*;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
@@ -34,7 +35,7 @@ public class OrderServiceImpl implements OrderService {
     private final ProductService productService;
     private final PaymentService paymentService;
     private final UserService userService;
-    private final ComputableFutureRequestHandler computableFutureRequestHandler;
+    private final ObjectProvider<ComputableFutureRequestHandler> computableFutureRequestHandlerProvider;
 
 
     @Override
@@ -42,9 +43,10 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderRepository.findById(orderId)
                                      .orElseThrow(() -> OrderServiceExceptions.ORDER_NOT_FOUND.apply(orderId));
+        ComputableFutureRequestHandler computableFutureRequestHandler = computableFutureRequestHandlerProvider.getObject();
         computableFutureRequestHandler.addResponse(() -> productService.getProductById(order.getProductId()));
         computableFutureRequestHandler.addResponse(() -> paymentService.getPaymentDetailsByOrderId(order.getId()));
-        List<BaseResponse> responseList = computableFutureRequestHandler.getResponseList();
+        List<BaseResponse> responseList = computableFutureRequestHandler.getResponseList(false);
 
         ProductResponse productResponse = null;
         PaymentResponse paymentResponse = null;

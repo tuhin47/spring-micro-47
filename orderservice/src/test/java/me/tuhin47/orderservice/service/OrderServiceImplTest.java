@@ -3,6 +3,7 @@ package me.tuhin47.orderservice.service;
 import me.tuhin47.client.PaymentService;
 import me.tuhin47.client.ProductService;
 import me.tuhin47.client.UserService;
+import me.tuhin47.config.exception.apierror.CustomException;
 import me.tuhin47.config.exception.apierror.EntityNotFoundException;
 import me.tuhin47.config.utils.ComputableFutureRequestHandler;
 import me.tuhin47.core.enums.PaymentMode;
@@ -13,6 +14,7 @@ import me.tuhin47.orderservice.payload.request.OrderRequest;
 import me.tuhin47.orderservice.payload.response.OrderResponseWithDetails;
 import me.tuhin47.orderservice.repository.OrderRepository;
 import me.tuhin47.orderservice.service.impl.OrderServiceImpl;
+import me.tuhin47.payload.response.BaseResponse;
 import me.tuhin47.payload.response.PaymentResponse;
 import me.tuhin47.payload.response.ProductResponse;
 import me.tuhin47.payload.response.TopOrderDto;
@@ -24,16 +26,20 @@ import org.mapstruct.factory.Mappers;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -47,7 +53,9 @@ public class OrderServiceImplTest {
     private ProductService productService;
     private PaymentService paymentService;
     private UserService userService;
+    private ObjectProvider<ComputableFutureRequestHandler> computableFutureRequestHandlerProvider;
     private ComputableFutureRequestHandler computableFutureRequestHandler;
+    private List<BaseResponse> responses;
 
     @BeforeEach
     void setup() {
@@ -55,9 +63,23 @@ public class OrderServiceImplTest {
         productService = mock(ProductService.class);
         paymentService = mock(PaymentService.class);
         userService = mock(UserService.class);
+        computableFutureRequestHandlerProvider = mock(ObjectProvider.class);
         computableFutureRequestHandler = mock(ComputableFutureRequestHandler.class);
+        when(computableFutureRequestHandlerProvider.getObject()).thenReturn(computableFutureRequestHandler);
+        responses = new ArrayList<>();
+        when(computableFutureRequestHandler.addResponse(any())).thenAnswer(invocation -> {
+            Supplier<ResponseEntity<?>> responseSupplier = invocation.getArgument(0);
+            try {
+                ResponseEntity<?> response = responseSupplier.get();
+                responses.add((BaseResponse) response.getBody());
+                return CompletableFuture.completedFuture(response);
+            } catch (RuntimeException exception) {
+                return CompletableFuture.failedFuture(exception);
+            }
+        });
+        when(computableFutureRequestHandler.getResponseList(false)).thenAnswer(invocation -> responses);
         var orderMapper = Mappers.getMapper(OrderMapper.class);
-        orderService = new OrderServiceImpl(orderMapper, orderRepository, productService, paymentService, userService, computableFutureRequestHandler);
+        orderService = new OrderServiceImpl(orderMapper, orderRepository, productService, paymentService, userService, computableFutureRequestHandlerProvider);
     }
 
     @DisplayName("Get Order - Success Scenario")
@@ -76,9 +98,25 @@ public class OrderServiceImplTest {
 
         //Verification
         verify(orderRepository, times(1)).findById(anyString());
+        verify(computableFutureRequestHandlerProvider).getObject();
         //Assert
         assertNotNull(orderResponse);
         assertEquals(order.getId(), orderResponse.id());
+    }
+
+    @Test
+    void getOrderDetails_whenPaymentIsNotFound_returnsOrderWithoutPaymentDetails() {
+        Order order = getMockOrder();
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+        when(productService.getProductById(order.getProductId())).thenReturn(getMockProductResponse());
+        when(paymentService.getPaymentDetailsByOrderId(order.getId()))
+            .thenThrow(new CustomException("Payment not found", "PAYMENT_NOT_FOUND", HttpStatus.NOT_FOUND.value()));
+
+        OrderResponseWithDetails response = orderService.getOrderDetails(order.getId());
+
+        assertEquals(order.getId(), response.id());
+        assertNotNull(response.productResponse());
+        assertNull(response.paymentResponse());
     }
 
     @DisplayName("Get Orders - Failure Scenario")
