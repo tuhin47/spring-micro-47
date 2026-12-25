@@ -1,5 +1,58 @@
 services:
 
+  serviceregistry:
+    build:
+      context: service-registry
+      dockerfile: ../dev.Dockerfile
+    image: 'tuhin47/serviceregistry:dev'
+    container_name: serviceregistry
+    working_dir: /app
+    command: sh /script/run.sh
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "8761:8761"
+      - "18761:18761"
+    networks:
+      - backend
+    volumes:
+      - $PROJECT_PATH/service-registry:/app
+      - $MAVEN_REPO:/root/.m2/repository
+      - $PROJECT_PATH/logs:/tmp/logs
+    environment:
+      - DEUBG_PORT=18761
+      - LOG_PATH=/tmp/logs/serviceregistry/
+
+  configserver:
+    build:
+      context: configserver
+      dockerfile: ../dev.Dockerfile
+    image: tuhin47/configserver:dev
+    container_name: configserver
+    ports:
+      - "9296:9296"
+      - "19296:19296"
+    environment:
+      - DEUBG_PORT=19296
+      - EUREKA_SERVER_ADDRESS
+      - METRICS_URL
+      - LOG_PATH=/tmp/logs/configserver/
+    working_dir: /app
+    command: sh /script/run.sh
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://configserver:9296/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+    volumes:
+      - $PROJECT_PATH/configserver:/app
+      - $MAVEN_REPO:/root/.m2/repository
+      - $PROJECT_PATH/logs:/tmp/logs
   apigateway:
     build:
       context: apigateway
@@ -14,6 +67,7 @@ services:
       - EUREKA_SERVER_ADDRESS
       - CONFIG_SERVER_URL
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - ALLOWED_ORIGINS
       - NOAUTH_ENABLE
@@ -69,6 +123,7 @@ services:
       - CLIENT_ID
       - CLIENT_SECRET
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE
@@ -120,6 +175,8 @@ services:
       - MONGO_PORT
       - MONGO_USERNAME
       - TRACING_URL
+      - METRICS_URL
+      - REDIS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST
       - SPRING_PROFILES_ACTIVE
@@ -185,6 +242,7 @@ services:
       - MYSQL_PASSWORD
       - MYSQL_DB=orderdb
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE
@@ -231,6 +289,7 @@ services:
       - TRACING_URL
       - REDIS_URL
       - AXON_SERVER_URL
+      - METRICS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST
       - SPRING_PROFILES_ACTIVE
@@ -273,6 +332,7 @@ services:
       - MYSQL_PASSWORD
       - MYSQL_DB=productdb
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST

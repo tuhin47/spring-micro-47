@@ -2,6 +2,8 @@ package me.tuhin47.orderservice.events;
 
 import lombok.Data;
 
+import java.time.Instant;
+
 @Data
 public class OrderCreatedEvent {
 
@@ -10,5 +12,7 @@ public class OrderCreatedEvent {
     private String userId;
 //    private String addressId;
     private long quantity;
+    private double amount;
+    private Instant orderDate;
     private String orderStatus;
 }

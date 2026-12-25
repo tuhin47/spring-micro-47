@@ -75,9 +75,15 @@ axon:
         queryTags: MESSAGE_ID, MESSAGE_TYPE, PAYLOAD_TYPE, MESSAGE_NAME, PAYLOAD
 management:
   otlp:
+    metrics:
+      export:
+        url: ${METRICS_URL:http://127.0.0.1:4318/v1/metrics}
+  opentelemetry:
     tracing:
-      endpoint: ${TRACING_URL:http://127.0.0.1:4317}
-      transport: grpc
+      export:
+        otlp:
+          endpoint: ${TRACING_URL:http://127.0.0.1:4317}
+          transport: grpc
   tracing:
     sampling:
       probability: 1.0
@@ -137,7 +143,7 @@ logging:
   level:
     com: INFO
     me:
-      tuhin47: DEBUG
+      tuhin47: INFO
     org:
       springframework.orm.jpa: INFO
       springframework.transaction: DEBUG

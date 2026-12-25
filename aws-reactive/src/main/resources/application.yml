@@ -1,6 +1,9 @@
 spring:
   application:
     name: AWS-SERVICES
+  threads:
+    virtual:
+      enabled: true
   data:
     r2dbc:
       repositories:

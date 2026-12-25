@@ -3,6 +3,8 @@ package me.tuhin47.orderservice.command;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.Instant;
+
 
 
 @Data
@@ -14,5 +16,7 @@ public class CreateOrderCommand {
     private String userId;
 //    private String addressId;
     private long quantity;
+    private double amount;
+    private Instant orderDate;
     private String orderStatus;
 }

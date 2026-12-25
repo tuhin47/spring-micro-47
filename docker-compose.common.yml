@@ -31,6 +31,59 @@ services:
     image: tuhin47/boilerplate:${IMAGE_TAG}
     network_mode: "host"
 
+  tracing:
+    image: tuhin47/opentelemetry-collector:${IMAGE_TAG}
+    build:
+      context: ./otel
+      dockerfile: ./Dockerfile
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - backend
+
+  jaeger-service:
+    image: jaegertracing/all-in-one:1.65.0
+    ports:
+      - "16686:16686"
+      - "6831:6831/udp"
+      - "6832:6832/udp"
+      - "14250"
+    networks:
+      - backend
+
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    # Environment settings are defined here https://github.com/openzipkin/zipkin/blob/master/zipkin-server/README.md#environment-variables
+    environment:
+      - STORAGE_TYPE=mem
+    ports:
+      # Port used for the Zipkin UI and HTTP Api
+      - "9411:9411"
+    networks:
+      - backend
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "-", "http://zipkin:9411/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  redis:
+    image: redis
+    container_name: redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - backend
+
   database:
     container_name: database
     image: mysql:8.0

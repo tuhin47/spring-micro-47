@@ -2,7 +2,7 @@ package me.tuhin47.paymentservice.aggregate;
 
 import lombok.extern.slf4j.Slf4j;
 import me.tuhin47.saga.commands.CancelPaymentCommand;
-import me.tuhin47.saga.commands.ValidatePaymentCommand;
+import me.tuhin47.saga.commands.CreatePaymentCommand;
 import me.tuhin47.saga.events.PaymentCancelledEvent;
 import me.tuhin47.saga.events.PaymentProcessedEvent;
 import org.axonframework.commandhandling.CommandHandler;
@@ -18,28 +18,25 @@ public class PaymentAggregate {
 
     @AggregateIdentifier
     private String paymentId;
-    private String orderId;
-    private String paymentStatus;
 
     public PaymentAggregate() {
     }
 
     @CommandHandler
-    public PaymentAggregate(ValidatePaymentCommand validatePaymentCommand) {
+    public PaymentAggregate(CreatePaymentCommand createPaymentCommand) {
 
         PaymentProcessedEvent paymentProcessedEvent = new PaymentProcessedEvent();
 
-        BeanUtils.copyProperties(validatePaymentCommand, paymentProcessedEvent);
+        BeanUtils.copyProperties(createPaymentCommand, paymentProcessedEvent);
 
         AggregateLifecycle.apply(paymentProcessedEvent);
 
-        log.info("PaymentProcessedEvent Applied. validatePaymentCommand {}", validatePaymentCommand);
+        log.info("PaymentProcessedEvent Applied. validatePaymentCommand {}", createPaymentCommand);
     }
 
     @EventSourcingHandler
     public void on(PaymentProcessedEvent event) {
         this.paymentId = event.getPaymentId();
-        this.orderId = event.getOrderId();
     }
 
     @CommandHandler
@@ -50,11 +47,5 @@ public class PaymentAggregate {
         BeanUtils.copyProperties(cancelPaymentCommand, paymentCancelledEvent);
 
         AggregateLifecycle.apply(paymentCancelledEvent);
-    }
-
-    @EventSourcingHandler
-    public void on(PaymentCancelledEvent event) {
-        log.info("on() called with: event = [" + event + "]");
-        this.paymentStatus = event.getPaymentStatus();
     }
 }

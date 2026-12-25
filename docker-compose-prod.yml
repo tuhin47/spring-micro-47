@@ -1,5 +1,39 @@
 services:
 
+
+  serviceregistry:
+    build:
+      context: service-registry
+      dockerfile: ../Dockerfile
+    image: tuhin47/serviceregistry:${IMAGE_TAG}
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  configserver:
+    build:
+      context: configserver
+      dockerfile: ../Dockerfile
+    image: tuhin47/configserver:${IMAGE_TAG}
+    ports:
+      - "9296:9296"
+    environment:
+      - EUREKA_SERVER_ADDRESS
+      - METRICS_URL
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://configserver:9296/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
   apigateway:
     build:
       context: apigateway
@@ -15,6 +49,7 @@ services:
       - EUREKA_SERVER_ADDRESS
       - CONFIG_SERVER_URL
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - ALLOWED_ORIGINS
       - NOAUTH_ENABLE
@@ -60,6 +95,7 @@ services:
       - CLIENT_ID
       - CLIENT_SECRET
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE
@@ -114,6 +150,8 @@ services:
       - MONGO_PORT
       - MONGO_USERNAME
       - TRACING_URL
+      - METRICS_URL
+      - REDIS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST
       - SPRING_PROFILES_ACTIVE
@@ -164,6 +202,7 @@ services:
       - MYSQL_PASSWORD
       - MYSQL_DB=orderdb
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE
@@ -209,6 +248,7 @@ services:
       - TRACING_URL
       - REDIS_URL
       - AXON_SERVER_URL
+      - METRICS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST
       - SPRING_PROFILES_ACTIVE
@@ -250,6 +290,7 @@ services:
       - MYSQL_PASSWORD
       - MYSQL_DB=productdb
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST
@@ -292,7 +333,7 @@ services:
 
 
   build_all:
-    image: maven:3.9-eclipse-temurin-22
+    image: maven:3.9-eclipse-temurin-25
     environment:
       - MAVEN_REPO
       - PROJECT_PATH

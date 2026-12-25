@@ -8,87 +8,89 @@ spring:
     gateway:
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
-      routes:
+      server:
+        webflux:
+          routes:
         # Authorization-server
-        - id: authorization-server
-          uri: http://keycloak:8080
-          predicates:
-            - Path=/kc/**
-          filters:
-            - StripPrefix=1
-        - id: ORDER-SERVICE
-          uri: lb://ORDER-SERVICE
-          predicates:
-            - Path=/order/**
-          filters:
-            - TokenRelay=
-            - SaveSession
-            - name: CircuitBreaker
-              args:
-                name: ORDER-SERVICE
-                fallbackuri: forward:/orderServiceFallBack
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 3 # how many requests per second a user is allowed to send without any dropped requests (1000 requests per minute)
-                redis-rate-limiter.burstCapacity: 10 # maximum number of requests a user is allowed to do in a single second (500 requests per second)0
-        - id: PAYMENT-SERVICE
-          uri: lb://PAYMENT-SERVICE
-          predicates:
-            - Path=/payment/**
-          filters:
-            - TokenRelay=
-            - SaveSession
-            - name: CircuitBreaker
-              args:
-                name: PAYMENT-SERVICE
-                fallbackuri: forward:/paymentServiceFallBack
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 3
-                redis-rate-limiter.burstCapacity: 10
-        - id: PRODUCT-SERVICE
-          uri: lb://PRODUCT-SERVICE
-          predicates:
-            - Path=/product/**
-          filters:
-            - TokenRelay=
-            - SaveSession
-            - name: CircuitBreaker
-              args:
-                name: PRODUCT-SERVICE
-                fallbackuri: forward:/productServiceFallBack
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 3
-                redis-rate-limiter.burstCapacity: 10
-        - id: AUTH-SERVICE
-          uri: lb://AUTH-SERVICE
-          predicates:
-            - Path=/auth/**,/oauth2/**,/roles/**,/privileges/**,/menu/**
-          filters:
-            - TokenRelay=
-            - SaveSession
-            - name: CircuitBreaker
-              args:
-                name: AUTH-SERVICE
-                fallbackuri: forward:/authServiceFallBack
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 10000
-                redis-rate-limiter.burstCapacity: 10000
-        - id: CHAT-SERVICE
-          uri: lb://CHAT-SERVICE
-          predicates:
-            - Path=/chat/**,/ws/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: CHAT-SERVICE
-                fallbackuri: forward:/chatServiceFallBack
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 3
-                redis-rate-limiter.burstCapacity: 10
+          - id: authorization-server
+            uri: http://keycloak:8080
+            predicates:
+              - Path=/kc/**
+            filters:
+              - StripPrefix=1
+              - id: ORDER-SERVICE
+                uri: lb://ORDER-SERVICE
+                predicates:
+                  - Path=/order/**
+                filters:
+              - TokenRelay=
+              - SaveSession
+                  - name: CircuitBreaker
+                    args:
+                      name: ORDER-SERVICE
+                      fallbackuri: forward:/orderServiceFallBack
+                  - name: RequestRateLimiter
+                    args:
+                      redis-rate-limiter.replenishRate: 3 # how many requests per second a user is allowed to send without any dropped requests (1000 requests per minute)
+                      redis-rate-limiter.burstCapacity: 10 # maximum number of requests a user is allowed to do in a single second (500 requests per second)0
+              - id: PAYMENT-SERVICE
+                uri: lb://PAYMENT-SERVICE
+                predicates:
+                  - Path=/payment/**
+                filters:
+              - TokenRelay=
+              - SaveSession
+                  - name: CircuitBreaker
+                    args:
+                      name: PAYMENT-SERVICE
+                      fallbackuri: forward:/paymentServiceFallBack
+                  - name: RequestRateLimiter
+                    args:
+                      redis-rate-limiter.replenishRate: 3
+                      redis-rate-limiter.burstCapacity: 10
+              - id: PRODUCT-SERVICE
+                uri: lb://PRODUCT-SERVICE
+                predicates:
+                  - Path=/product/**
+                filters:
+              - TokenRelay=
+              - SaveSession
+                  - name: CircuitBreaker
+                    args:
+                      name: PRODUCT-SERVICE
+                      fallbackuri: forward:/productServiceFallBack
+                  - name: RequestRateLimiter
+                    args:
+                      redis-rate-limiter.replenishRate: 3
+                      redis-rate-limiter.burstCapacity: 10
+              - id: AUTH-SERVICE
+                uri: lb://AUTH-SERVICE
+                predicates:
+                  - Path=/auth/**,/oauth2/**,/roles/**,/privileges/**,/menu/**
+                filters:
+              - TokenRelay=
+              - SaveSession
+                  - name: CircuitBreaker
+                    args:
+                      name: AUTH-SERVICE
+                      fallbackuri: forward:/authServiceFallBack
+                  - name: RequestRateLimiter
+                    args:
+                      redis-rate-limiter.replenishRate: 10000
+                      redis-rate-limiter.burstCapacity: 10000
+              - id: CHAT-SERVICE
+                uri: lb://CHAT-SERVICE
+                predicates:
+                  - Path=/chat/**,/ws/**
+                filters:
+                  - name: CircuitBreaker
+                    args:
+                      name: CHAT-SERVICE
+                      fallbackuri: forward:/chatServiceFallBack
+                  - name: RequestRateLimiter
+                    args:
+                      redis-rate-limiter.replenishRate: 3
+                      redis-rate-limiter.burstCapacity: 10
 
 logging:
   level:

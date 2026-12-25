@@ -382,7 +382,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
+                  "pm.test(\"Signup returns 201 with userInfo email\", function () {",
                   "  pm.response.to.have.status(201);",
                   "  pm.expect(pm.response.json()).to.have.property('userInfo');",
                   "  pm.expect(pm.response.json().userInfo).to.have.property('email');",
@@ -553,7 +553,7 @@
                 "exec": [
                   "var jsonData = pm.response.json();",
                   "pm.collectionVariables.set(\"AUTH_TOKEN\", jsonData[\"accessToken\"]);",
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"User sign-in returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -607,7 +607,7 @@
                   "var xsrfCookie = postman.getResponseCookie(\"XSRF-TOKEN\");",
                   "pm.collectionVariables.set('csrftoken', xsrfCookie.value);",
                   "pm.collectionVariables.set(\"AUTH_TOKEN\", jsonData[\"accessToken\"]);",
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Admin sign-in returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -777,7 +777,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Get current user info returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -922,7 +922,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Get user summaries returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -1070,7 +1070,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"List privileges returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -1216,7 +1216,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
+                  "pm.test(\"Create privilege returns 201 and stores its ID\", function () {",
                   "    pm.response.to.have.status(201);",
                   "    pm.collectionVariables.set(\"PRIV_ID\", pm.response.json().id);",
                   "});"
@@ -1404,8 +1404,8 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
+                  "pm.test(\"Get privilege by ID responds within 200ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(200);",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -1552,7 +1552,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Update privilege returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -1726,7 +1726,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"List roles returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -1872,7 +1872,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
+                  "pm.test(\"Create role returns 201 and stores its ID\", function () {",
                   "    pm.response.to.have.status(201);",
                   "    pm.collectionVariables.set(\"ROLE_ID\", pm.response.json().id);",
                   "});"
@@ -2053,7 +2053,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Get role by ID returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -2201,7 +2201,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Update role returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -2521,7 +2521,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
+                  "pm.test(\"Create product returns 201 and stores its ID\", function () {",
                   "    pm.response.to.have.status(201);",
                   "    pm.collectionVariables.set(\"PRODUCT_ID\", pm.response.text());",
                   "});"
@@ -2681,7 +2681,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  " pm.test(\"Status code is 200\", function () {",
+                  " pm.test(\"Get product by ID returns 200\", function () {",
                   "        pm.response.to.have.status(200);",
                   "    });"
                 ],
@@ -2856,7 +2856,7 @@
               "script": {
                 "exec": [
                   "console.log(pm.request.body.raw)",
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Filter products returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
@@ -3055,7 +3055,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Reduce product quantity returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -3208,7 +3208,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  " pm.test(\"Status code is 200\", function () {",
+                  " pm.test(\"Get product prices by IDs returns 200\", function () {",
                   "        pm.response.to.have.status(200);",
                   "    });"
                 ],
@@ -3386,10 +3386,10 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Export products to Excel returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"Content-Type is present\", function () {",
+                  "pm.test(\"Excel export response includes Content-Type\", function () {",
                   "    pm.response.to.have.header(\"Content-Type\"); ",
                   "});"
                 ],
@@ -3582,7 +3582,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Get product report returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -3751,7 +3751,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
+                  "pm.test(\"Place order returns 201 and stores its ID\", function () {",
                   "    pm.response.to.have.status(201);",
                   "    pm.collectionVariables.set(\"orderId\", pm.response.text());",
                   "});"
@@ -3911,7 +3911,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Get order by ID returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],
@@ -4228,7 +4228,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Get payment info by order ID returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ],

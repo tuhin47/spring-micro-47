@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.util.List;
 
 @CircuitBreaker(name = "external", fallbackMethod = "fallback")
-@FeignClient(name = "ORDER-SERVICE/order", configuration = FeignConfig.class)
+@FeignClient(name = "ORDER-SERVICE", path = "/order", configuration = FeignConfig.class)
 public interface OrderService extends FeignService {
 
     @Override
