@@ -25,6 +25,10 @@ public class RedisUserService implements UserDetailsService {
         return redisUserRepo.findById(email);
     }
 
+    public void evictUserByEmail(String email) {
+        redisUserRepo.deleteById(email);
+    }
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return getUser(username).orElse(null);

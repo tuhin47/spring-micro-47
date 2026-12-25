@@ -5,46 +5,59 @@ import lombok.extern.slf4j.Slf4j;
 import me.tuhin47.auth.model.Privilege;
 import me.tuhin47.auth.model.Role;
 import me.tuhin47.auth.model.User;
-import me.tuhin47.auth.payload.mapper.UserMapper;
-import me.tuhin47.config.redis.RedisUserRepo;
-import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.auth.repo.PrivilegeRepository;
+import me.tuhin47.auth.repo.RoleRepository;
+import me.tuhin47.config.redis.RedisUserService;
 import me.tuhin47.entity.BaseEntity;
 import me.tuhin47.entity.EntityStatus;
 import me.tuhin47.entity.EntitySuccessEvent;
 import me.tuhin47.entity.EntitySuccessHandler;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class AuthServiceEntitySuccessHandler implements EntitySuccessHandler {
 
-    private final RedisUserRepo redisUserRepo;
-    private final UserMapper userMapper;
+    private final RedisUserService redisUserService;
+    private final RoleRepository roleRepository;
+    private final PrivilegeRepository privilegeRepository;
 
     @Override
     @Async("taskExecutor")
+    @Transactional
     public void executeTask(final EntitySuccessEvent event) {
         log.info("Executing entity success Entity{}", event);
         BaseEntity<?> entity = event.getEntity();
         if (entity instanceof User user) {
-            manageUserRedis(user, event);
+            redisUserService.evictUserByEmail(user.getEmail());
         } else if (entity instanceof Privilege privilege) {
-            privilege.getUsers().forEach(u -> manageUserRedis(u, event));
+            privilegeRepository.findById(privilege.getId())
+                .ifPresentOrElse(
+                    persistedPrivilege -> persistedPrivilege.getUsers().forEach(this::evictUserRedis),
+                    () -> {
+                        if (event.getStatus() == EntityStatus.DELETED) {
+                            privilege.getUsers().forEach(this::evictUserRedis);
+                        }
+                    }
+                );
         } else if (entity instanceof Role role) {
-            role.getUsers().forEach(u -> manageUserRedis(u, event));
+            roleRepository.findById(role.getId())
+                .ifPresentOrElse(
+                    persistedRole -> persistedRole.getUsers().forEach(this::evictUserRedis),
+                    () -> {
+                        if (event.getStatus() == EntityStatus.DELETED) {
+                            role.getUsers().forEach(this::evictUserRedis);
+                        }
+                    }
+                );
         }
     }
 
-    private void manageUserRedis(User user, EntitySuccessEvent event) {
-        Optional<UserRedis> optional = redisUserRepo.findById(user.getEmail());
-        if (event.getStatus() == EntityStatus.DELETED && event.getEntity() instanceof User) {
-            optional.ifPresent(redisUserRepo::delete);
-            return;
-        }
-        optional.ifPresent(u -> redisUserRepo.save(userMapper.toUserRedis(user)));
+    private void evictUserRedis(User user) {
+        redisUserService.evictUserByEmail(user.getEmail());
     }
+
 }
