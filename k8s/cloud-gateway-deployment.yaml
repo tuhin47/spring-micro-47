@@ -39,6 +39,11 @@ spec:
                 configMapKeyRef:
                   name: tracing-cm
                   key: tracing_url
+            - name: METRICS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tracing-cm
+                  key: metrics_url
             - name: NOAUTH_ENABLE
               valueFrom:
                 configMapKeyRef:

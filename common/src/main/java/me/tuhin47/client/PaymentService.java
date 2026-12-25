@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @CircuitBreaker(name = "external", fallbackMethod = "fallback")
-@FeignClient(name = "PAYMENT-SERVICE/payment", configuration = FeignConfig.class)
+@FeignClient(name = "PAYMENT-SERVICE", path = "/payment", configuration = FeignConfig.class)
 public interface PaymentService extends FeignService {
 
     @PostMapping

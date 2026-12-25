@@ -24,6 +24,11 @@ spec:
                 configMapKeyRef:
                   name: eureka-cm
                   key: eureka_service_address
+            - name: METRICS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tracing-cm
+                  key: metrics_url
 
 ---
 

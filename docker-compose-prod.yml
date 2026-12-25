@@ -27,6 +27,7 @@ services:
       - "9296:9296"
     environment:
       - EUREKA_SERVER_ADDRESS
+      - METRICS_URL
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://configserver:9296/actuator/health" ]
       interval: 10s
@@ -50,6 +51,7 @@ services:
       - EUREKA_SERVER_ADDRESS
       - CONFIG_SERVER_URL
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - ALLOWED_ORIGINS
       - NOAUTH_ENABLE
@@ -88,6 +90,7 @@ services:
       - CLIENT_ID
       - CLIENT_SECRET
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE
@@ -133,6 +136,7 @@ services:
       - MYSQL_PASSWORD
       - MYSQL_DB=productdb
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - NOAUTH_ENABLE
     healthcheck:
@@ -168,6 +172,7 @@ services:
       - MYSQL_PASSWORD
       - MYSQL_DB=orderdb
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE
@@ -207,6 +212,7 @@ services:
       - MONGO_PORT
       - MONGO_USERNAME
       - TRACING_URL
+      - METRICS_URL
       - NOAUTH_ENABLE
     depends_on:
       mongo:
@@ -237,6 +243,7 @@ services:
       - MYSQL_USER
       - MYSQL_PASSWORD
       - TRACING_URL
+      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE

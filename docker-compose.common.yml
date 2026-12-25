@@ -19,12 +19,15 @@ services:
     network_mode: "host"
 
   tracing:
-    image: tuhin/opentelemetry-collector:${IMAGE_TAG}
+    image: tuhin47/opentelemetry-collector:${IMAGE_TAG}
     build:
       context: ./otel
       dockerfile: ./Dockerfile
     ports:
       - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./otel/config.yaml:/etc/otelcol/config.yaml:ro
     networks:
       - backend
 
