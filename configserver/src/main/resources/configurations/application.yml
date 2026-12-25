@@ -118,7 +118,7 @@ logging:
   level:
     com: INFO
     me:
-      tuhin47: DEBUG
+      tuhin47: INFO
     org:
       springframework.orm.jpa: INFO
       springframework.transaction: DEBUG

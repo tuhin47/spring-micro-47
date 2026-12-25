@@ -1,6 +1,9 @@
 package me.tuhin47.orderservice.controller;
 
 import me.tuhin47.orderservice.dummy.TopOrderDtoDummy;
+import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.core.enums.PaymentMode;
+import me.tuhin47.orderservice.payload.request.OrderRequest;
 import me.tuhin47.orderservice.service.OrderService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,9 +16,11 @@ import me.tuhin47.payload.response.TopOrderDto;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,5 +48,22 @@ public class OrderControllerTest {
         assertEquals(expectedTop10Orders, responseEntity.getBody());
     }
 
+    @Test
+    public void createOrder_shouldPassAuthenticatedUserToService() {
+        OrderRequest orderRequest = OrderRequest.builder()
+                                                .productId("product-1")
+                                                .quantity(2)
+                                                .totalAmount(50)
+                                                .paymentMode(PaymentMode.CASH)
+                                                .build();
+        UserRedis userRedis = new UserRedis("user@example.com", "user-1", "User", "password", "local", Set.of("ROLE_USER"), null);
+        when(orderService.createOrder(orderRequest, "user-1")).thenReturn("order-1");
+
+        ResponseEntity<String> response = orderController.createOrder(orderRequest, userRedis);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals("order-1", response.getBody());
+        verify(orderService).createOrder(orderRequest, "user-1");
+    }
 
 }

@@ -12,7 +12,7 @@ public interface OrderService {
 
     OrderResponseWithDetails getOrderDetails(String orderId);
 
-    Order placeOrderRequest(OrderRequest event);
+    String createOrder(OrderRequest orderRequest, String userId);
 
     List<TopOrderDto> getTop10OrderByDateRange(Instant orderDateStart, Instant orderDateEnd);
 }

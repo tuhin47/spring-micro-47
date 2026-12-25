@@ -1,17 +1,17 @@
 package me.tuhin47.orderservice.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import me.tuhin47.orderservice.command.CreateOrderCommand;
-import me.tuhin47.orderservice.model.Order;
+import me.tuhin47.config.annotations.CurrentUser;
+import me.tuhin47.config.redis.UserRedis;
 import me.tuhin47.orderservice.payload.request.OrderRequest;
 import me.tuhin47.orderservice.payload.response.OrderResponseWithDetails;
 import me.tuhin47.orderservice.service.OrderService;
 import me.tuhin47.payload.response.TopOrderDto;
-import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,7 +28,6 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
-    private final CommandGateway commandGateway;
 
     @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
     @GetMapping("/{orderId}")
@@ -43,24 +42,12 @@ public class OrderController {
     @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
     @PostMapping
     @Operation(summary = "Create a new order")
-    public ResponseEntity<String> createOrder(@RequestBody @Valid OrderRequest orderRequest) {
+    public ResponseEntity<String> createOrder(@RequestBody @Valid OrderRequest orderRequest,
+                                              @Parameter(hidden = true) @CurrentUser UserRedis userRedis) {
         log.info("Creating order for request: {}", orderRequest);
 
-        Order order = orderService.placeOrderRequest(orderRequest);
-        log.info("Order saved: {}", order);
-
-        var orderId = order.getId();
-
-        CreateOrderCommand createOrderCommand = CreateOrderCommand.builder()
-                                                                  .orderId(orderId)
-                                                                  .productId(orderRequest.getProductId())
-                                                                  .quantity(orderRequest.getQuantity())
-                                                                  .orderStatus("CREATED")
-                                                                  .userId(order.getUpdatedBy())
-                                                                  .build();
-
-        commandGateway.sendAndWait(createOrderCommand);
-        log.info("Order creation command sent: {}", createOrderCommand);
+        String orderId = orderService.createOrder(orderRequest, userRedis.getUserId());
+        log.info("Order creation command completed for orderId={}", orderId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(orderId);
     }
