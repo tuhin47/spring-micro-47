@@ -7,7 +7,7 @@ import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 @Data
 @Builder
-public class ValidatePaymentCommand {
+public class CreatePaymentCommand {
 
     @TargetAggregateIdentifier
     private String paymentId;

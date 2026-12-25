@@ -7,6 +7,7 @@ import me.tuhin47.config.exception.apierror.CustomException;
 import me.tuhin47.config.exception.apierror.EntityNotFoundException;
 import me.tuhin47.config.utils.ComputableFutureRequestHandler;
 import me.tuhin47.core.enums.PaymentMode;
+import me.tuhin47.orderservice.command.CreateOrderCommand;
 import me.tuhin47.orderservice.dummy.TopOrderDtoDummy;
 import me.tuhin47.orderservice.model.Order;
 import me.tuhin47.orderservice.payload.mapper.OrderMapper;
@@ -18,6 +19,7 @@ import me.tuhin47.payload.response.BaseResponse;
 import me.tuhin47.payload.response.PaymentResponse;
 import me.tuhin47.payload.response.ProductResponse;
 import me.tuhin47.payload.response.TopOrderDto;
+import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
@@ -55,6 +58,7 @@ public class OrderServiceImplTest {
     private UserService userService;
     private ObjectProvider<ComputableFutureRequestHandler> computableFutureRequestHandlerProvider;
     private ComputableFutureRequestHandler computableFutureRequestHandler;
+    private CommandGateway commandGateway;
     private List<BaseResponse> responses;
 
     @BeforeEach
@@ -65,6 +69,7 @@ public class OrderServiceImplTest {
         userService = mock(UserService.class);
         computableFutureRequestHandlerProvider = mock(ObjectProvider.class);
         computableFutureRequestHandler = mock(ComputableFutureRequestHandler.class);
+        commandGateway = mock(CommandGateway.class);
         when(computableFutureRequestHandlerProvider.getObject()).thenReturn(computableFutureRequestHandler);
         responses = new ArrayList<>();
         when(computableFutureRequestHandler.addResponse(any())).thenAnswer(invocation -> {
@@ -79,7 +84,8 @@ public class OrderServiceImplTest {
         });
         when(computableFutureRequestHandler.getResponseList(false)).thenAnswer(invocation -> responses);
         var orderMapper = Mappers.getMapper(OrderMapper.class);
-        orderService = new OrderServiceImpl(orderMapper, orderRepository, productService, paymentService, userService, computableFutureRequestHandlerProvider);
+        orderService = new OrderServiceImpl(orderMapper, orderRepository, productService, paymentService, userService,
+            computableFutureRequestHandlerProvider, commandGateway);
     }
 
     @DisplayName("Get Order - Success Scenario")
@@ -131,18 +137,26 @@ public class OrderServiceImplTest {
         verify(orderRepository, times(1)).findById(anyString());
     }
 
-    @DisplayName("Place Order - Success Scenario")
+    @DisplayName("Create Order - Dispatches Command Without Saving Projection")
     @Test
-    void test_When_Place_Order_Success() {
-        Order order = getMockOrder();
+    void createOrder_dispatchesCommand_withoutSavingProjection() {
         OrderRequest orderRequest = getMockOrderRequest();
-        when(orderRepository.save(any(Order.class))).thenReturn(order);
 
-        String productId = orderService.placeOrderRequest(orderRequest).getProductId();
+        String orderId = orderService.createOrder(orderRequest, "user-123");
 
-        verify(orderRepository, times(1)).save(any());
+        var commandCaptor = org.mockito.ArgumentCaptor.forClass(CreateOrderCommand.class);
+        verify(commandGateway).sendAndWait(commandCaptor.capture());
+        verify(orderRepository, never()).save(any(Order.class));
 
-        assertEquals(order.getProductId(), productId);
+        CreateOrderCommand command = commandCaptor.getValue();
+        assertEquals(orderId, command.getOrderId());
+        assertDoesNotThrow(() -> UUID.fromString(orderId));
+        assertEquals("user-123", command.getUserId());
+        assertEquals(orderRequest.getProductId(), command.getProductId());
+        assertEquals(orderRequest.getQuantity(), command.getQuantity());
+        assertEquals(orderRequest.getTotalAmount(), command.getAmount());
+        assertEquals("CREATED", command.getOrderStatus());
+        assertNotNull(command.getOrderDate());
     }
 
     @DisplayName("Place Order - Payment Failed Scenario")
@@ -196,10 +210,6 @@ public class OrderServiceImplTest {
         // TODO :
     }
 
-    @Test
-    void placeOrderRequest() {
-        // TODO :
-    }
 
     @Test
     void getTop10OrderByDateRange() {

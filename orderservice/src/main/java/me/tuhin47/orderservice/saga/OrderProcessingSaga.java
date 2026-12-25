@@ -5,7 +5,7 @@ import me.tuhin47.orderservice.events.OrderCreatedEvent;
 import me.tuhin47.saga.commands.CancelOrderCommand;
 import me.tuhin47.saga.commands.CancelPaymentCommand;
 import me.tuhin47.saga.commands.CompleteOrderCommand;
-import me.tuhin47.saga.commands.ValidatePaymentCommand;
+import me.tuhin47.saga.commands.CreatePaymentCommand;
 import me.tuhin47.saga.events.OrderCancelledEvent;
 import me.tuhin47.saga.events.OrderCompletedEvent;
 import me.tuhin47.saga.events.PaymentCancelledEvent;
@@ -37,22 +37,14 @@ public class OrderProcessingSaga {
     @StartSaga
     @SagaEventHandler(associationProperty = "orderId")
     public void handle(OrderCreatedEvent event) {
-        try {
-            // user = queryGateway.query(getUserPaymentDetailsQuery, ResponseTypes.instanceOf(UserResponse.class)).join();
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            //Start the Compensating transaction
-            cancelOrderCommand(event.getOrderId());
-        }
+        var paymentCommand = CreatePaymentCommand.builder()
+                                                 .paymentId(UUID.randomUUID().toString())
+                                                 .orderId(event.getOrderId())
+                                                 .build();
 
-        var validatePaymentCommand = ValidatePaymentCommand.builder()
-                                                           .paymentId(UUID.randomUUID().toString())
-                                                           .orderId(event.getOrderId())
-                                                           .build();
+        log.info("handle() called with: paymentCommand = [" + paymentCommand + "]");
 
-        log.info("handle() called with: validatePaymentCommand = [" + validatePaymentCommand + "]");
-
-        commandGateway.sendAndWait(validatePaymentCommand);
+        commandGateway.sendAndWait(paymentCommand);
     }
 
     public void cancelOrderCommand(String orderId) {

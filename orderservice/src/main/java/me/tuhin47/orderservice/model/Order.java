@@ -27,8 +27,6 @@ public class Order extends UserDateAudit<String> implements IOwner {
     private static final long serialVersionUID = -629300147502691040L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @UuidGenerator
     @Column(length = 36, nullable = false, updatable = false)
     private String id;
 

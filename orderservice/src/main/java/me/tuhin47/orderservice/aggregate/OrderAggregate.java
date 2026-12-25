@@ -22,10 +22,6 @@ public class OrderAggregate {
 
     @AggregateIdentifier
     private String orderId;
-    private String productId;
-    private String userId;
-    private long quantity;
-    private String orderStatus;
 
     @CommandHandler
     public OrderAggregate(CreateOrderCommand createOrderCommand) {
@@ -43,13 +39,7 @@ public class OrderAggregate {
     @EventSourcingHandler
     public void on(OrderCreatedEvent event) {
         log.info("on() called with: OrderCreatedEvent = [" + event + "]");
-
-        this.orderStatus = event.getOrderStatus();
-        this.userId = event.getUserId();
         this.orderId = event.getOrderId();
-        this.quantity = event.getQuantity();
-        this.productId = event.getProductId();
-//        this.addressId = event.getAddressId();
     }
 
     @CommandHandler
@@ -63,23 +53,11 @@ public class OrderAggregate {
         AggregateLifecycle.apply(orderCompletedEvent);
     }
 
-    @EventSourcingHandler
-    public void on(OrderCompletedEvent event) {
-        log.info("on() called with: event = [" + event + "]");
-        this.orderStatus = event.getOrderStatus();
-    }
-
     @CommandHandler
     public void handle(CancelOrderCommand cancelOrderCommand) {
         log.info("handle() called with: cancelOrderCommand = [" + cancelOrderCommand + "]");
         OrderCancelledEvent orderCancelledEvent = new OrderCancelledEvent();
         BeanUtils.copyProperties(cancelOrderCommand, orderCancelledEvent);
         AggregateLifecycle.apply(orderCancelledEvent);
-    }
-
-    @EventSourcingHandler
-    public void on(OrderCancelledEvent event) {
-        log.info("on() called with: event = [" + event + "]");
-        this.orderStatus = event.getOrderStatus();
     }
 }
