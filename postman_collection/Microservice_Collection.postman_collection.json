@@ -53,30 +53,19 @@
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "var jsonData = pm.response.json();",
                   "var xsrfCookie = postman.getResponseCookie(\"XSRF-TOKEN\");",
                   "console.log(jsonData);",
-                  "pm.collectionVariables.set(\"access_token\", jsonData[\"access_token\"]);",
+                  "pm.collectionVariables.set(\"kc_token\", jsonData[\"access_token\"]);",
                   "pm.collectionVariables.set(\"refresh_token\", jsonData[\"refresh_token\"]);",
                   "pm.collectionVariables.set('csrftoken', xsrfCookie.value);",
                   "",
                   "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
-                ],
-                "type": "text/javascript",
-                "packages": {}
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {}
+                ]
               }
             }
           ],
@@ -88,13 +77,11 @@
             "header": [
               {
                 "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded",
-                "type": "text"
+                "value": "application/x-www-form-urlencoded"
               },
               {
                 "key": "Cookie",
                 "value": "",
-                "type": "text",
                 "disabled": true
               }
             ],
@@ -103,33 +90,27 @@
               "urlencoded": [
                 {
                   "key": "client_id",
-                  "value": "tuhin47-confidential",
-                  "type": "text"
+                  "value": "tuhin47-confidential"
                 },
                 {
                   "key": "client_secret",
-                  "value": "secret",
-                  "type": "text"
+                  "value": "secret"
                 },
                 {
                   "key": "username",
-                  "value": "user",
-                  "type": "text"
+                  "value": "user"
                 },
                 {
                   "key": "password",
-                  "value": "user",
-                  "type": "text"
+                  "value": "user"
                 },
                 {
                   "key": "grant_type",
-                  "value": "password",
-                  "type": "text"
+                  "value": "password"
                 },
                 {
                   "key": "scope",
-                  "value": "openid",
-                  "type": "text"
+                  "value": "openid"
                 }
               ]
             },
@@ -152,25 +133,52 @@
           "response": []
         },
         {
+          "name": "userinfo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{API_GATEWAY}}/kc/sso/realms/tuhin47/protocol/openid-connect/userinfo",
+              "host": [
+                "{{API_GATEWAY}}"
+              ],
+              "path": [
+                "kc",
+                "sso",
+                "realms",
+                "tuhin47",
+                "protocol",
+                "openid-connect",
+                "userinfo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Admin_Token",
           "event": [
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "var jsonData = pm.response.json();",
                   "var xsrfCookie = postman.getResponseCookie(\"XSRF-TOKEN\");",
                   "console.log(jsonData);",
-                  "pm.collectionVariables.set(\"access_token\", jsonData[\"access_token\"]);",
+                  "pm.collectionVariables.set(\"kc_token\", jsonData[\"access_token\"]);",
                   "pm.collectionVariables.set(\"refresh_token\", jsonData[\"refresh_token\"]);",
                   "pm.collectionVariables.set('csrftoken', xsrfCookie.value);",
                   "",
                   "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
-                ],
-                "type": "text/javascript",
-                "packages": {}
+                ]
               }
             }
           ],
@@ -182,8 +190,7 @@
             "header": [
               {
                 "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded",
-                "type": "text"
+                "value": "application/x-www-form-urlencoded"
               }
             ],
             "body": {
@@ -191,33 +198,27 @@
               "urlencoded": [
                 {
                   "key": "client_id",
-                  "value": "tuhin47-confidential",
-                  "type": "text"
+                  "value": "tuhin47-confidential"
                 },
                 {
                   "key": "username",
-                  "value": "admin",
-                  "type": "text"
+                  "value": "admin"
                 },
                 {
                   "key": "password",
-                  "value": "admin@",
-                  "type": "text"
+                  "value": "admin@"
                 },
                 {
                   "key": "grant_type",
-                  "value": "password",
-                  "type": "text"
+                  "value": "password"
                 },
                 {
                   "key": "client_secret",
-                  "value": "secret",
-                  "type": "text"
+                  "value": "secret"
                 },
                 {
                   "key": "scope",
-                  "value": "openid",
-                  "type": "text"
+                  "value": "openid"
                 }
               ]
             },
@@ -245,18 +246,10 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "var jsonData = pm.response.json();",
-                  "console.log(jsonData);",
-                  "pm.collectionVariables.set(\"access_token\", jsonData[\"access_token\"]);",
-                  "pm.collectionVariables.set(\"refresh_token\", jsonData[\"refresh_token\"]);",
-                  "",
-                  "pm.test(\"Status code is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});"
-                ],
                 "type": "text/javascript",
-                "packages": {}
+                "exec": [
+                  ""
+                ]
               }
             }
           ],
@@ -265,8 +258,7 @@
             "header": [
               {
                 "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded",
-                "type": "text"
+                "value": "application/x-www-form-urlencoded"
               }
             ],
             "body": {
@@ -274,51 +266,41 @@
               "urlencoded": [
                 {
                   "key": "client_id",
-                  "value": "tuhin47-confidential",
-                  "type": "text"
+                  "value": "tuhin47-confidential"
                 },
                 {
                   "key": "client_secret",
-                  "value": "secret",
-                  "type": "text"
+                  "value": "secret"
                 },
                 {
                   "key": "username",
-                  "value": "admin",
-                  "type": "text",
-                  "disabled": true
+                  "value": "admin"
                 },
                 {
                   "key": "password",
-                  "value": "admin@",
-                  "type": "text",
-                  "disabled": true
+                  "value": "admin@"
                 },
                 {
                   "key": "grant_type",
-                  "value": "password",
-                  "type": "text",
-                  "disabled": true
+                  "value": "password"
                 },
                 {
                   "key": "scope",
-                  "value": "openid",
-                  "type": "text",
-                  "disabled": true
+                  "value": "openid"
                 },
                 {
                   "key": "token",
-                  "value": "{{access_token}}",
-                  "type": "text"
+                  "value": "{{access_token}}"
                 }
               ]
             },
             "url": {
-              "raw": "{{API_GATEWAY}}/sso/realms/tuhin47/protocol/openid-connect/token/introspect",
+              "raw": "{{API_GATEWAY}}/kc/sso/realms/tuhin47/protocol/openid-connect/token/introspect",
               "host": [
                 "{{API_GATEWAY}}"
               ],
               "path": [
+                "kc",
                 "sso",
                 "realms",
                 "tuhin47",
@@ -330,37 +312,18 @@
             }
           },
           "response": []
-        },
-        {
-          "name": "userinfo",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{API_GATEWAY}}/info/sso/realms/tuhin47/protocol/openid-connect/userinfo",
-              "host": [
-                "{{API_GATEWAY}}"
-              ],
-              "path": [
-                "info",
-                "sso",
-                "realms",
-                "tuhin47",
-                "protocol",
-                "openid-connect",
-                "userinfo"
-              ]
-            }
-          },
-          "response": []
         }
-      ]
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{kc_token}}",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
       "name": "AuthService",
@@ -550,15 +513,14 @@
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "var jsonData = pm.response.json();",
-                  "pm.collectionVariables.set(\"AUTH_TOKEN\", jsonData[\"accessToken\"]);",
+                  "pm.collectionVariables.set(\"access_token\", jsonData[\"accessToken\"]);",
                   "pm.test(\"User sign-in returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
-                ],
-                "type": "text/javascript",
-                "packages": {}
+                ]
               }
             }
           ],
@@ -570,8 +532,7 @@
             "header": [
               {
                 "key": "Cookie",
-                "value": "{{CLOUD_SHELL}}",
-                "type": "text"
+                "value": "{{CLOUD_SHELL}}"
               }
             ],
             "body": {
@@ -602,17 +563,16 @@
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "var jsonData = pm.response.json();",
                   "var xsrfCookie = postman.getResponseCookie(\"XSRF-TOKEN\");",
                   "pm.collectionVariables.set('csrftoken', xsrfCookie.value);",
-                  "pm.collectionVariables.set(\"AUTH_TOKEN\", jsonData[\"accessToken\"]);",
+                  "pm.collectionVariables.set(\"access_token\", jsonData[\"accessToken\"]);",
                   "pm.test(\"Admin sign-in returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});"
-                ],
-                "type": "text/javascript",
-                "packages": {}
+                ]
               }
             }
           ],
@@ -624,8 +584,7 @@
             "header": [
               {
                 "key": "Cookie",
-                "value": "{{CLOUD_SHELL}}",
-                "type": "text"
+                "value": "{{CLOUD_SHELL}}"
               }
             ],
             "body": {
@@ -2367,129 +2326,9 @@
               "body": "{\n    \"id\": 9,\n    \"name\": \"RO_zvt6sh12gCtFcW9dq\",\n    \"description\": \"Optimization\",\n    \"users\": [],\n    \"privileges\": [\n        {\n            \"id\": 6\n        }\n    ]\n}"
             }
           ]
-        },
-        {
-          "name": "Admin_Token keycloak",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var jsonData = pm.response.json();",
-                  "var xsrfCookie = postman.getResponseCookie(\"XSRF-TOKEN\");",
-                  "console.log(jsonData);",
-                  "pm.collectionVariables.set(\"access_token\", jsonData[\"access_token\"]);",
-                  "pm.collectionVariables.set(\"refresh_token\", jsonData[\"refresh_token\"]);",
-                  "pm.collectionVariables.set('csrftoken', xsrfCookie.value);",
-                  "",
-                  "pm.test(\"Status code is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {}
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
-                {
-                  "key": "client_id",
-                  "value": "tuhin47-confidential",
-                  "type": "text"
-                },
-                {
-                  "key": "username",
-                  "value": "admin",
-                  "type": "text"
-                },
-                {
-                  "key": "password",
-                  "value": "admin@",
-                  "type": "text"
-                },
-                {
-                  "key": "grant_type",
-                  "value": "password",
-                  "type": "text"
-                },
-                {
-                  "key": "client_secret",
-                  "value": "secret",
-                  "type": "text"
-                },
-                {
-                  "key": "scope",
-                  "value": "openid",
-                  "type": "text"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{API_GATEWAY}}/kc/sso/realms/tuhin47/protocol/openid-connect/token",
-              "host": [
-                "{{API_GATEWAY}}"
-              ],
-              "path": [
-                "kc",
-                "sso",
-                "realms",
-                "tuhin47",
-                "protocol",
-                "openid-connect",
-                "token"
-              ]
-            }
-          },
-          "response": []
         }
       ],
-      "description": "Authentication using JWT and oauth2",
-      "auth": {
-        "type": "bearer",
-        "bearer": [
-          {
-            "key": "token",
-            "value": "{{AUTH_TOKEN}}",
-            "type": "string"
-          }
-        ]
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "exec": [
-              ""
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "exec": [
-              ""
-            ]
-          }
-        }
-      ]
+      "description": "Authentication using JWT and oauth2"
     },
     {
       "name": "ProductService",
@@ -4184,38 +4023,6 @@
             }
           ]
         }
-      ],
-      "auth": {
-        "type": "bearer",
-        "bearer": [
-          {
-            "key": "token",
-            "value": "{{AUTH_TOKEN}}",
-            "type": "string"
-          }
-        ]
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "exec": [
-              ""
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "exec": [
-              ""
-            ]
-          }
-        }
       ]
     },
     {
@@ -4581,11 +4388,6 @@
     },
     {
       "key": "orderId",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "REFRESH_TOKEN",
       "value": ""
     },
     {
@@ -4594,8 +4396,7 @@
     },
     {
       "key": "TYPE",
-      "value": "",
-      "type": "string"
+      "value": ""
     },
     {
       "key": "PRIV_ID",
@@ -4606,25 +4407,27 @@
       "value": ""
     },
     {
-      "key": "AUTH_TOKEN",
-      "value": ""
+      "key": "kc_secret",
+      "value": "secret"
     },
     {
-      "key": "access_token",
-      "value": "",
-      "type": "default"
+      "key": "kc_clinent_id",
+      "value": "tuhin47-confidential"
+    },
+    {
+      "key": "kc_token",
+      "value": ""
     },
     {
       "key": "refresh_token",
       "value": ""
     },
     {
-      "key": "user_token",
-      "value": "",
-      "type": "default"
+      "key": "csrftoken",
+      "value": ""
     },
     {
-      "key": "csrftoken",
+      "key": "access_token",
       "value": ""
     }
   ]
