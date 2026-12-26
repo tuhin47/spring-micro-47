@@ -62,6 +62,9 @@ spring:
           keycloak:
             issuer-uri: ${KEYCLOAK_ISSUER_URI:http://gateway:8888/sso/realms/tuhin47}
             user-name-attribute: sub
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://gateway:8888/sso/realms/tuhin47}
 linkedin:
   email-address-uri: 'https://api.linkedin.com/v2/emailAddress?q'
 

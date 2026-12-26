@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import me.tuhin47.auth.security.oauth2.*;
 import me.tuhin47.config.exception.JWTAccessDeniedHandler;
 import me.tuhin47.config.exception.RestAuthenticationEntryPoint;
+import me.tuhin47.jwt.AuthenticatedUserJwtAuthenticationConverter;
+import me.tuhin47.jwt.CustomBearerTokenResolver;
 import me.tuhin47.jwt.TokenAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +24,7 @@ import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCo
 import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
 import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.client.RestClient;
@@ -46,7 +49,8 @@ public class AuthSecurityConfig {
 
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   AuthenticatedUserJwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
 
         return http.cors(AbstractHttpConfigurer::disable)
                    .sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -69,7 +73,13 @@ public class AuthSecurityConfig {
                            ).successHandler(oAuth2AuthenticationSuccessHandler)
                                                          .failureHandler(oAuth2AuthenticationFailureHandler)
                    )
-                   .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class).build();
+                   .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                   .oauth2ResourceServer(resourceServer ->
+                       resourceServer
+                           .bearerTokenResolver(new CustomBearerTokenResolver(new DefaultBearerTokenResolver()))
+                           .jwt(jwtDecoder -> jwtDecoder.jwtAuthenticationConverter(jwtAuthenticationConverter))
+                   )
+                   .build();
 
     }
 
