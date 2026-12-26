@@ -1,7 +1,7 @@
 package me.tuhin47.entity.audit;
 
 import me.tuhin47.config.redis.RedisUserService;
-import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.config.security.AuthenticatedUser;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.AuditorAware;
@@ -23,7 +23,7 @@ class SpringSecurityAuditAwareImpl implements AuditorAware<String> {
 
     @Override
     public Optional<String> getCurrentAuditor() {
-        UserRedis userPrincipal = RedisUserService.getCurrentUser();
-        return Optional.ofNullable(userPrincipal).map(UserRedis::getUserId).or(Optional::empty);
+        AuthenticatedUser userPrincipal = RedisUserService.getCurrentUser();
+        return Optional.ofNullable(userPrincipal).map(AuthenticatedUser::getUserId).or(Optional::empty);
     }
 }

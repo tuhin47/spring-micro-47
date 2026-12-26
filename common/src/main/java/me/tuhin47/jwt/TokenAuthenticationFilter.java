@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.config.security.AuthenticatedUser;
 import me.tuhin47.utils.RoleUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -40,13 +42,17 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
                 String email = tokenProvider.getUserIdFromToken(jwt);
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+                if (!(userDetails instanceof UserRedis user)) {
+                    throw new IllegalStateException("User details did not resolve to a local user account");
+                }
                 Collection<? extends GrantedAuthority> authorities = tokenProvider.isAuthenticated(jwt)
                     ? userDetails.getAuthorities()
                     : List.of(new SimpleGrantedAuthority(RoleUtils.ROLE_PRE_VERIFICATION_USER));
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, authorities);
+                AuthenticatedUser principal = AuthenticatedUser.from(user, authorities);
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(principal, null, authorities);
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                log.info("Authenticated user: {}", userDetails.getUsername());
+                log.info("Authenticated user: {}", principal.getEmail());
             }
         } catch (Exception ex) {
             logger.error("Could not set user authentication in security context", ex);

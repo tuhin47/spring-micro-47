@@ -1,6 +1,7 @@
 package me.tuhin47.config.redis;
 
 import lombok.AllArgsConstructor;
+import me.tuhin47.config.security.AuthenticatedUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,8 +35,8 @@ public class RedisUserService implements UserDetailsService {
         return getUser(username).orElse(null);
     }
 
-    public static UserRedis getCurrentUser() {
+    public static AuthenticatedUser getCurrentUser() {
         Object user = Optional.ofNullable(SecurityContextHolder.getContext()).map(SecurityContext::getAuthentication).map(Authentication::getPrincipal).orElse(null);
-        return user instanceof UserRedis ? (UserRedis) user : null;
+        return user instanceof AuthenticatedUser ? (AuthenticatedUser) user : null;
     }
 }
