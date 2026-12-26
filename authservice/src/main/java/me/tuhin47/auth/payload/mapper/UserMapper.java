@@ -37,7 +37,7 @@ public interface UserMapper {
         return GeneralUtils.getUserAuthorities(user);
     }
 
-    @Mapping(target = "provider", source = "socialProvider")
+    @Mapping(target = "provider", source = "signUpRequest.socialProvider")
     @Mapping(target = "password", expression =
         "java(signUpRequest.getPassword() != null ? userService.getEncodedPassword(signUpRequest.getPassword()) : user.getPassword())"
     )

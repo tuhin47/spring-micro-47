@@ -69,16 +69,14 @@ public class ProductSecurityConfig {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http,
-                                    Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter) throws Exception {
+                                    Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter) {
 
         return http.cors(AbstractHttpConfigurer::disable)
                    .sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                    .csrf(AbstractHttpConfigurer::disable)
                    .formLogin(AbstractHttpConfigurer::disable)
                    .httpBasic(AbstractHttpConfigurer::disable)
-                   .securityMatchers(r -> {
-                       r.requestMatchers("/**");
-                   })
+                   .securityMatchers(r -> r.requestMatchers("/**"))
                    .authorizeHttpRequests(r -> {
                        r.requestMatchers(whiteList).permitAll();
                        r.anyRequest().authenticated();
