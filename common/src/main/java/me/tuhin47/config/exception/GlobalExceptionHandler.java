@@ -226,7 +226,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler imple
     @Override
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Object> handleAuthenticationException(AuthenticationException ex, WebRequest request) {
-        ApiError apiError = new ApiError(HttpStatus.NOT_ACCEPTABLE);
+        ApiError apiError = new ApiError(HttpStatus.UNAUTHORIZED);
         apiError.setMessage("Invalid user Data");
         apiError.setDebugMessage(ex.getMessage());
         return buildResponseEntity(apiError, ex);

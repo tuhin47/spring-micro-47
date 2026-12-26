@@ -49,6 +49,7 @@ public class OrderSecurityConfig {
                    .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                    .oauth2ResourceServer(resourceServer ->
                        resourceServer
+                           .authenticationEntryPoint(authenticationEntryPoint)
                            .bearerTokenResolver(new CustomBearerTokenResolver(new DefaultBearerTokenResolver()))
                            .jwt(jwtDecoder -> jwtDecoder.jwtAuthenticationConverter(jwtAuthenticationConverter))
 
