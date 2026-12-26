@@ -1,0 +1,12 @@
+management:
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    export:
+      enabled: false
+      otlp:
+        enabled: false
+    sampling:
+      probability: 0.0
