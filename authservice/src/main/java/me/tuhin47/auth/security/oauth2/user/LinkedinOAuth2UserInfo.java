@@ -1,5 +1,7 @@
 package me.tuhin47.auth.security.oauth2.user;
 
+import me.tuhin47.auth.security.oauth2.SocialProvider;
+
 import java.util.Map;
 
 public class LinkedinOAuth2UserInfo extends OAuth2UserInfo {
@@ -26,5 +28,10 @@ public class LinkedinOAuth2UserInfo extends OAuth2UserInfo {
 	@Override
 	public String getImageUrl() {
 		return (String) attributes.get("pictureUrl");
+	}
+
+	@Override
+	public SocialProvider getProvider() {
+		return SocialProvider.LINKEDIN;
 	}
 }

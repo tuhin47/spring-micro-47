@@ -123,6 +123,9 @@ services:
       - MYSQL_DB=userdb
       - CLIENT_ID
       - CLIENT_SECRET
+      - KEYCLOAK_CLIENT_ID
+      - KEYCLOAK_CLIENT_SECRET
+      - KEYCLOAK_ISSUER_URI
       - TRACING_URL
       - METRICS_URL
       - REDIS_URL

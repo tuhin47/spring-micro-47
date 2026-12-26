@@ -20,6 +20,7 @@ public interface UserMapper {
     @Mapping(target = "authorityNames", expression = "java(getAuthoritiesFromUser(user))")
     @Mapping(target = "password", expression = "java(user.getPassword())")
     @Mapping(target = "userId", source = "id")
+    @Mapping(target = "provider", expression = "java(user.getProvider() == null ? null : user.getProvider().getProviderType())")
     UserRedis toUserRedis(User user);
 
 
@@ -36,7 +37,7 @@ public interface UserMapper {
         return GeneralUtils.getUserAuthorities(user);
     }
 
-    @Mapping(target = "provider", expression = "java(signUpRequest.getSocialProvider().getProviderType())")
+    @Mapping(target = "provider", source = "socialProvider")
     @Mapping(target = "password", expression =
         "java(signUpRequest.getPassword() != null ? userService.getEncodedPassword(signUpRequest.getPassword()) : user.getPassword())"
     )

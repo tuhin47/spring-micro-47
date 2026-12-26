@@ -25,6 +25,17 @@ spring:
             scope:
               - email
               - profile
+          keycloak:
+            client-id: ${KEYCLOAK_CLIENT_ID:tuhin47-confidential}
+            client-secret: ${KEYCLOAK_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: '{baseUrl}/login/oauth2/code/{registrationId}'
+            client-name: spring-micro-47
+            provider: keycloak
           facebook:
             clientId: <your-client-id>
             clientSecret: <your-client-secret>
@@ -48,6 +59,9 @@ spring:
             token-uri: 'https://www.linkedin.com/oauth/v2/accessToken'
             user-info-uri: 'https://api.linkedin.com/v2/me'
             user-name-attribute: id
+          keycloak:
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://gateway:8888/sso/realms/tuhin47}
+            user-name-attribute: sub
 linkedin:
   email-address-uri: 'https://api.linkedin.com/v2/emailAddress?q'
 

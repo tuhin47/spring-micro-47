@@ -52,7 +52,7 @@ public class SetupDataLoader implements ApplicationListener<ContextRefreshedEven
             user.setEmail(email);
             user.setPassword(passwordEncoder.encode("admin@"));
             user.setRoles(roles);
-            user.setProvider(SocialProvider.LOCAL.getProviderType());
+            user.setProvider(SocialProvider.LOCAL);
             user.setEnabled(true);
             user = userRepository.save(user);
         }
