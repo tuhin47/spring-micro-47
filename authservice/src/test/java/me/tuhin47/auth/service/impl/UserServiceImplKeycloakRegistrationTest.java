@@ -81,7 +81,7 @@ class UserServiceImplKeycloakRegistrationTest {
         String email = "user@example.com";
         Role userRole = new Role("ROLE_USER");
         AtomicReference<User> createdUser = new AtomicReference<>();
-        when(userRepository.findByEmail(email)).thenReturn(null);
+        when(userRepository.findByEmail(email)).thenAnswer(invocation -> createdUser.get());
         when(roleRepository.findByName(anyString())).thenReturn(userRole);
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         UserRedis userRedis = new UserRedis(email, "local-user-id", "Keycloak User", "encoded-password", "keycloak", Set.of("ROLE_USER"), null);
