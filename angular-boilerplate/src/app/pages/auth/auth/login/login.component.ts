@@ -56,7 +56,7 @@ export class LoginComponent implements OnInit
                     {
                         next: (data) => {
                             StorageHelper.setAuthResponse(data);
-                            this.router.navigate(['/home']);
+                            this.router.navigate(['/shop']);
                         },
                         error: (err) => console.error(err)
                     }
@@ -113,7 +113,7 @@ export class LoginComponent implements OnInit
               console.log(value)
               StorageHelper.removeToken();
               StorageHelper.setAuthResponse(value);
-              this.router.navigate(['/home']);
+              this.router.navigate(['/shop']);
             },
             error: err => {
               console.error(err)

@@ -50,7 +50,7 @@ public class PaymentServiceImpl implements PaymentService {
         TransactionDetails payment = TransactionDetails.builder()
                                                        .id(event.getPaymentId())
                                                        .orderId(event.getOrderId())
-                                                       .paymentMode(PaymentMode.CASH)
+                                                       .paymentMode(event.getPaymentMode() == null ? PaymentMode.CASH : event.getPaymentMode())
                                                        .amount(event.getAmount())
                                                        .paymentDate(Instant.now())
                                                        .paymentStatus("COMPLETED")

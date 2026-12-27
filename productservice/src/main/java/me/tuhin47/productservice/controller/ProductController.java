@@ -23,7 +23,7 @@ import java.util.List;
 @Tag(name = "Product API", description = "Endpoints for product management")
 public interface ProductController {
 
-    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
+    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_ADMIN)")
     @Operation(summary = "Add a new product")
     ResponseEntity<String> addProduct(@RequestBody ProductRequest productRequest);
 
@@ -31,7 +31,7 @@ public interface ProductController {
     @Operation(summary = "Get a product by ID")
     ResponseEntity<ProductResponse> getProductById(@PathVariable("id") String productId);
 
-    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
+    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_ADMIN)")
     @Operation(summary = "Reduce the quantity of a product")
     ResponseEntity<Void> reduceQuantity(@PathVariable("id") String productId, @RequestParam long quantity);
 
@@ -39,7 +39,7 @@ public interface ProductController {
     @Operation(summary = "Delete a product by ID")
     ResponseEntity<Void> deleteProductById(@PathVariable("id") String productId);
 
-    //    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
+    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
     @Operation(summary = "Get all products by search with pagination")
     ResponseEntity<Page<ProductResponseExporter>> getAllProductBySearch(
         @RequestBody(required = false) List<SearchCriteria> searchCriteria,
@@ -56,6 +56,7 @@ public interface ProductController {
         @RequestParam(value = "type", defaultValue = "EXCEL") ExporterType exporterType,
         HttpServletRequest request) throws IOException;
 
+    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
     @Operation(summary = "Get prices for products")
     ResponseEntity<ProductsPrice> getProductPrices(String[] ids);
 }

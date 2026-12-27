@@ -9,16 +9,23 @@ import me.tuhin47.config.utils.ComputableFutureRequestHandler;
 import me.tuhin47.core.enums.PaymentMode;
 import me.tuhin47.orderservice.command.CreateOrderCommand;
 import me.tuhin47.orderservice.dummy.TopOrderDtoDummy;
+import me.tuhin47.orderservice.events.OrderCreatedEvent;
+import me.tuhin47.orderservice.events.OrderLineData;
 import me.tuhin47.orderservice.model.Order;
+import me.tuhin47.orderservice.model.OrderLine;
 import me.tuhin47.orderservice.payload.mapper.OrderMapper;
+import me.tuhin47.orderservice.payload.request.OrderLineRequest;
 import me.tuhin47.orderservice.payload.request.OrderRequest;
 import me.tuhin47.orderservice.payload.response.OrderResponseWithDetails;
+import me.tuhin47.orderservice.payload.response.OrderSummaryResponse;
 import me.tuhin47.orderservice.repository.OrderRepository;
 import me.tuhin47.orderservice.service.impl.OrderServiceImpl;
 import me.tuhin47.payload.response.BaseResponse;
 import me.tuhin47.payload.response.PaymentResponse;
 import me.tuhin47.payload.response.ProductResponse;
 import me.tuhin47.payload.response.TopOrderDto;
+import me.tuhin47.saga.events.OrderCancelledEvent;
+import me.tuhin47.saga.events.OrderCompletedEvent;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,8 +36,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -51,7 +61,7 @@ import static org.mockito.Mockito.*;
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class OrderServiceImplTest {
 
-    private OrderService orderService;
+    private OrderServiceImpl orderService;
     private OrderRepository orderRepository;
     private ProductService productService;
     private PaymentService paymentService;
@@ -93,6 +103,16 @@ public class OrderServiceImplTest {
     void test_When_Order_Success() {
         //Mocking
         Order order = getMockOrder();
+        order.setAmount(40);
+        order.setQuantity(2);
+        order.setItems(List.of(OrderLine.builder()
+                                        .id("line-1")
+                                        .order(order)
+                                        .productId("1")
+                                        .productName("Snapshot product")
+                                        .quantity(2)
+                                        .unitPrice(20)
+                                        .build()));
         when(orderRepository.findById(anyString())).thenReturn(Optional.of(order));
 
         when(productService.getProductById(order.getProductId())).thenReturn(getMockProductResponse());
@@ -100,7 +120,7 @@ public class OrderServiceImplTest {
         when(paymentService.getPaymentDetailsByOrderId(order.getId())).thenReturn(getMockPaymentResponse());
 
         //Actual
-        OrderResponseWithDetails orderResponse = orderService.getOrderDetails("1");
+        OrderResponseWithDetails orderResponse = orderService.getOrderDetails("1", "user-123");
 
         //Verification
         verify(orderRepository, times(1)).findById(anyString());
@@ -108,6 +128,9 @@ public class OrderServiceImplTest {
         //Assert
         assertNotNull(orderResponse);
         assertEquals(order.getId(), orderResponse.id());
+        assertEquals(1, orderResponse.items().size());
+        assertEquals("Snapshot product", orderResponse.items().getFirst().productName());
+        assertEquals(40, orderResponse.items().getFirst().lineTotal());
     }
 
     @Test
@@ -118,7 +141,7 @@ public class OrderServiceImplTest {
         when(paymentService.getPaymentDetailsByOrderId(order.getId()))
             .thenThrow(new CustomException("Payment not found", "PAYMENT_NOT_FOUND", HttpStatus.NOT_FOUND.value()));
 
-        OrderResponseWithDetails response = orderService.getOrderDetails(order.getId());
+        OrderResponseWithDetails response = orderService.getOrderDetails(order.getId(), "user-123");
 
         assertEquals(order.getId(), response.id());
         assertNotNull(response.productResponse());
@@ -131,16 +154,72 @@ public class OrderServiceImplTest {
 
         when(orderRepository.findById(anyString())).thenReturn(Optional.empty());
 
-        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class, () -> orderService.getOrderDetails("1"));
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
+            () -> orderService.getOrderDetails("1", "user-123"));
         assertEquals("Order was not found for parameters {id=1}", exception.getMessage());
 
         verify(orderRepository, times(1)).findById(anyString());
     }
 
+    @Test
+    void getOrderDetails_rejectsAnotherCustomersOrder() {
+        Order order = getMockOrder();
+        order.setUserId("owner-1");
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+
+        assertThrows(EntityNotFoundException.class, () -> orderService.getOrderDetails(order.getId(), "user-123"));
+        verify(computableFutureRequestHandlerProvider, never()).getObject();
+    }
+
+    @Test
+    void getOrderDetails_allowsLegacyOrdersOwnedByAuditUser() {
+        Order order = getMockOrder();
+        order.setUserId(null);
+        order.setCreatedBy("user-123");
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+        when(productService.getProductById(order.getProductId())).thenReturn(getMockProductResponse());
+        when(paymentService.getPaymentDetailsByOrderId(order.getId())).thenReturn(getMockPaymentResponse());
+
+        OrderResponseWithDetails response = orderService.getOrderDetails(order.getId(), "user-123");
+
+        assertEquals(order.getId(), response.id());
+    }
+
+    @Test
+    void getMyOrders_returnsOnlyTheAuthenticatedCustomersPage() {
+        Order order = getMockOrder();
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "orderDate"));
+        when(orderRepository.findOwnedByUserId("user-123", pageable))
+            .thenReturn(new PageImpl<>(List.of(order), pageable, 1));
+
+        Page<OrderSummaryResponse> result = orderService.getMyOrders("user-123", 0, 10);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals("1", result.getContent().getFirst().id());
+        assertEquals("user-123", order.getUserId());
+        verify(orderRepository).findOwnedByUserId("user-123", pageable);
+    }
+
     @DisplayName("Create Order - Dispatches Command Without Saving Projection")
     @Test
     void createOrder_dispatchesCommand_withoutSavingProjection() {
-        OrderRequest orderRequest = getMockOrderRequest();
+        OrderRequest orderRequest = OrderRequest.builder()
+                                                .items(List.of(
+                                                    OrderLineRequest.builder().productId("1").quantity(2).build(),
+                                                    OrderLineRequest.builder().productId("2").quantity(3).build()
+                                                ))
+                                                .paymentMode(PaymentMode.CASH)
+                                                .build();
+        when(productService.getProductById("1")).thenReturn(ResponseEntity.ok(ProductResponse.builder()
+                                                                                              .id("1")
+                                                                                              .price(100)
+                                                                                              .quantity(100)
+                                                                                              .build()));
+        when(productService.getProductById("2")).thenReturn(ResponseEntity.ok(ProductResponse.builder()
+                                                                                              .id("2")
+                                                                                              .price(50)
+                                                                                              .quantity(100)
+                                                                                              .build()));
 
         String orderId = orderService.createOrder(orderRequest, "user-123");
 
@@ -152,11 +231,100 @@ public class OrderServiceImplTest {
         assertEquals(orderId, command.getOrderId());
         assertDoesNotThrow(() -> UUID.fromString(orderId));
         assertEquals("user-123", command.getUserId());
-        assertEquals(orderRequest.getProductId(), command.getProductId());
-        assertEquals(orderRequest.getQuantity(), command.getQuantity());
-        assertEquals(orderRequest.getTotalAmount(), command.getAmount());
+        assertEquals("1", command.getProductId());
+        assertEquals(5, command.getQuantity());
+        assertEquals(350, command.getAmount());
+        assertEquals(PaymentMode.CASH, command.getPaymentMode());
+        assertEquals(List.of(
+            OrderLineData.builder().productId("1").quantity(2).unitPrice(100).build(),
+            OrderLineData.builder().productId("2").quantity(3).unitPrice(50).build()
+        ), command.getItems());
         assertEquals("CREATED", command.getOrderStatus());
         assertNotNull(command.getOrderDate());
+    }
+
+    @Test
+    void createOrder_rejectsInsufficientProductQuantity() {
+        when(productService.getProductById("1")).thenReturn(ResponseEntity.ok(ProductResponse.builder()
+                                                                                              .id("1")
+                                                                                              .price(100)
+                                                                                              .quantity(9)
+                                                                                              .build()));
+
+        CustomException exception = assertThrows(CustomException.class,
+            () -> orderService.createOrder(getMockOrderRequest(), "user-123"));
+
+        assertEquals("INSUFFICIENT_QUANTITY", exception.getErrorCode());
+        verify(commandGateway, never()).sendAndWait(any(CreateOrderCommand.class));
+    }
+
+    @Test
+    void createOrder_rejectsMissingProduct() {
+        when(productService.getProductById("1")).thenReturn(ResponseEntity.ok(null));
+
+        assertThrows(EntityNotFoundException.class, () -> orderService.createOrder(getMockOrderRequest(), "user-123"));
+        verify(commandGateway, never()).sendAndWait(any(CreateOrderCommand.class));
+    }
+
+    @Test
+    void createOrder_rejectsEmptyCart() {
+        OrderRequest request = OrderRequest.builder().items(List.of()).paymentMode(PaymentMode.CASH).build();
+
+        CustomException exception = assertThrows(CustomException.class, () -> orderService.createOrder(request, "user-123"));
+
+        assertEquals("INVALID_ORDER", exception.getErrorCode());
+        verify(commandGateway, never()).sendAndWait(any(CreateOrderCommand.class));
+    }
+
+    @Test
+    void onOrderCreated_persistsOwnerAndAllOrderLines() {
+        OrderCreatedEvent event = new OrderCreatedEvent();
+        event.setOrderId("order-123");
+        event.setUserId("user-123");
+        event.setOrderStatus("CREATED");
+        event.setOrderDate(Instant.now());
+        event.setAmount(52.5);
+        event.setPaymentMode(PaymentMode.CASH);
+        event.setItems(List.of(
+            OrderLineData.builder().productId("product-1").productName("Canvas bag").quantity(2).unitPrice(10).build(),
+            OrderLineData.builder().productId("product-2").productName("Travel mug").quantity(1).unitPrice(32.5).build()
+        ));
+
+        orderService.on(event);
+
+        var orderCaptor = org.mockito.ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(orderCaptor.capture());
+        Order order = orderCaptor.getValue();
+        assertEquals("user-123", order.getUserId());
+        assertEquals(PaymentMode.CASH, order.getPaymentMode());
+        assertEquals(2, order.getItems().size());
+        assertEquals("product-2", order.getItems().get(1).getProductId());
+        assertEquals("Travel mug", order.getItems().get(1).getProductName());
+        assertEquals(32.5, order.getItems().get(1).getUnitPrice());
+        assertEquals(order, order.getItems().get(0).getOrder());
+    }
+
+    @Test
+    void orderStatusEventsUpdateThePersistedOrder() {
+        Order order = getMockOrder();
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+        OrderCompletedEvent completedEvent = OrderCompletedEvent.builder()
+                                                                 .orderId(order.getId())
+                                                                 .orderStatus("APPROVED")
+                                                                 .build();
+
+        orderService.on(completedEvent);
+
+        assertEquals("APPROVED", order.getOrderStatus());
+        verify(orderRepository).save(order);
+
+        OrderCancelledEvent cancelledEvent = new OrderCancelledEvent();
+        cancelledEvent.setOrderId(order.getId());
+        cancelledEvent.setOrderStatus("CANCELLED");
+        orderService.on(cancelledEvent);
+
+        assertEquals("CANCELLED", order.getOrderStatus());
+        verify(orderRepository, times(2)).save(order);
     }
 
     @DisplayName("Place Order - Payment Failed Scenario")
@@ -167,10 +335,8 @@ public class OrderServiceImplTest {
 
     private OrderRequest getMockOrderRequest() {
         return OrderRequest.builder()
-                           .productId("1")
-                           .quantity(10)
+                           .items(List.of(OrderLineRequest.builder().productId("1").quantity(10).build()))
                            .paymentMode(PaymentMode.CASH)
-                           .totalAmount(100)
                            .build();
     }
 
@@ -202,6 +368,7 @@ public class OrderServiceImplTest {
                     .amount(100)
                     .quantity(200)
                     .productId("1")
+                    .userId("user-123")
                     .build();
     }
 

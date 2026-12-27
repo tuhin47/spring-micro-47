@@ -91,8 +91,8 @@ export class ValidateAccountComponent implements OnInit
     if (!success)
       return;
 
-    // NOTE Redirect to home
-    this.router.navigate(['/home']);
+    // NOTE Redirect to shop
+    this.router.navigate(['/shop']);
   }
 
   // -------------------------------------------------------------------------------

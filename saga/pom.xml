@@ -33,6 +33,17 @@
     <description>Common Saga</description>
     <packaging>jar</packaging>
     <dependencies>
+        <dependency>
+            <groupId>me.tuhin47.common</groupId>
+            <artifactId>common</artifactId>
+            <version>${project.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-security</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
 
         <dependency>
             <groupId>org.axonframework</groupId>

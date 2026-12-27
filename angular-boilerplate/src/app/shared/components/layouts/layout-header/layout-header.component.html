@@ -2,7 +2,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-light" *ngIf="authenticated">
   <div class="container-fluid">
     <p-button type="button" class="mx-1" (click)="toggleSideBar()" icon="pi pi-arrow-right"></p-button>
-    <a class="navbar-brand" [routerLink]="['/dashboard']">
+    <a class="navbar-brand" [routerLink]="['/shop']">
       <!--      <img src="./assets/img/project/logo.svg" [alt]="appName + ' Logo'" class="img-fluid me-2"/>-->
       {{ appName }}
     </a>
@@ -15,6 +15,15 @@
     <div class="collapse navbar-collapse" [ngbCollapse]="isMenuCollapsed" id="navbarSupportedContent">
       <ul class="navbar-nav mb-2 mb-lg-0 w-100">
 
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/shop']" [routerLinkActive]="['active']">Shop</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/shop/cart']" [routerLinkActive]="['active']">Cart</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/shop/orders']" [routerLinkActive]="['active']">Orders</a>
+        </li>
         <li class="nav-item">
           <a class="nav-link" [routerLink]="['/home']" [routerLinkActive]="['active']">{{ 'HOME' | translate }}</a>
         </li>

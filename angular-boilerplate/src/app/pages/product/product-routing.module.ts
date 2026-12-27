@@ -4,7 +4,7 @@ import {ProductsComponent} from "./products/products.component";
 import { authGuard } from '@helpers/auth.guard';
 
 
-const routes: Routes = [
+export const productRoutes: Routes = [
   {
     path: '',
     component: ProductsComponent,
@@ -15,7 +15,7 @@ const routes: Routes = [
 
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
+  imports: [RouterModule.forChild(productRoutes)],
   exports: [RouterModule]
 })
 export class ProductRoutingModule {

@@ -9,12 +9,14 @@ import lombok.extern.slf4j.Slf4j;
 import me.tuhin47.config.annotations.CurrentUser;
 import me.tuhin47.config.security.AuthenticatedUser;
 import me.tuhin47.orderservice.payload.request.OrderRequest;
+import me.tuhin47.orderservice.payload.response.OrderSummaryResponse;
 import me.tuhin47.orderservice.payload.response.OrderResponseWithDetails;
 import me.tuhin47.orderservice.service.OrderService;
 import me.tuhin47.payload.response.TopOrderDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -32,11 +34,22 @@ public class OrderController {
     @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
     @GetMapping("/{orderId}")
     @Operation(summary = "Get order details by ID")
-    public ResponseEntity<OrderResponseWithDetails> getOrderDetails(@PathVariable String orderId) {
+    public ResponseEntity<OrderResponseWithDetails> getOrderDetails(@PathVariable String orderId,
+                                                                     @Parameter(hidden = true) @CurrentUser AuthenticatedUser user) {
         log.info("Fetching order details for orderId={}", orderId);
-        OrderResponseWithDetails orderResponse = orderService.getOrderDetails(orderId);
+        OrderResponseWithDetails orderResponse = orderService.getOrderDetails(orderId, user.getUserId());
         log.info("Order details fetched: {}", orderResponse);
         return ResponseEntity.ok(orderResponse);
+    }
+
+    @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")
+    @GetMapping("/my")
+    @Operation(summary = "Get the current customer's orders")
+    public ResponseEntity<Page<OrderSummaryResponse>> getMyOrders(
+        @Parameter(hidden = true) @CurrentUser AuthenticatedUser user,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(orderService.getMyOrders(user.getUserId(), page, size));
     }
 
     @PreAuthorize("hasAuthority(T(me.tuhin47.utils.RoleUtils).ROLE_USER)")

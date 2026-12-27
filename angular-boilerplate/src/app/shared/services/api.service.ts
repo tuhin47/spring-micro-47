@@ -57,6 +57,10 @@ export class ApiService {
     }
   }
 
+  postText(url: string, param?: any): Observable<string> {
+    return this.httpClient.post(this.apiBase + url, param, { responseType: 'text' });
+  }
+
   put(url: string, param?: any): Observable<any> {
     let apiURL = this.apiBase + url;
     return this.httpClient.patch(apiURL, param).pipe(map(res => res));

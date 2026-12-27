@@ -14,12 +14,13 @@ const routes: Routes = [
   {path: 'common', loadChildren: () => import('./static/static.module').then(m => m.StaticModule),},
   {path: 'home', loadChildren: () => import('./pages/home/home.module').then(m => m.HomeModule),},
   {path: 'menu', loadChildren: () => import('./pages/menu/menu.module').then(m => m.MenuModule),},
+  {path: 'shop', loadChildren: () => import('./pages/shop/shop.module').then(m => m.ShopModule),},
   {path: 'product', loadChildren: () => import('./pages/product/product.module').then(m => m.ProductModule),},
   {
     path: 'access-denied',
     component: AccessDeniedComponent,
   },
-  {path: '', redirectTo: '/home', pathMatch: 'full'},
+  {path: '', redirectTo: '/shop', pathMatch: 'full'},
   {path: '**', component: NotFoundComponent}
 ];
 

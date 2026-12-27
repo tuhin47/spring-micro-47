@@ -1,0 +1,33 @@
+<app-page-layout>
+  <main class="container py-4">
+    <a class="btn btn-link px-0 mb-3" [routerLink]="['/shop/orders']">Back to orders</a>
+    <p *ngIf="loading" role="status">Loading order...</p>
+    <p *ngIf="errorMessage" class="text-danger" role="alert">{{ errorMessage }}</p>
+
+    <section *ngIf="order as details">
+      <h1 class="h2">Order {{ details.id }}</h1>
+      <dl class="row">
+        <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ details.orderDate | date:'medium' }}</dd>
+        <dt class="col-sm-3">Order status</dt><dd class="col-sm-9">{{ details.orderStatus }}</dd>
+        <dt class="col-sm-3">Payment status</dt><dd class="col-sm-9">{{ details.paymentResponse?.paymentStatus || 'PROCESSING' }}</dd>
+        <dt class="col-sm-3">Payment mode</dt><dd class="col-sm-9">{{ details.paymentResponse?.paymentMode || 'Not available' }}</dd>
+      </dl>
+
+      <h2 class="h4 mt-4">Items</h2>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th scope="col">Product</th><th scope="col">Unit price</th><th scope="col">Quantity</th><th scope="col">Total</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let item of details.items">
+              <th scope="row">{{ item.productName || item.productId }}</th>
+              <td>{{ item.unitPrice | currency }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.lineTotal | currency }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fs-5 text-end">Order total: {{ details.amount | currency }}</p>
+    </section>
+  </main>
+</app-page-layout>

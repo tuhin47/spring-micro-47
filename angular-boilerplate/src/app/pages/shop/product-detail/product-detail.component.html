@@ -1,0 +1,21 @@
+<app-page-layout>
+  <main class="container py-4">
+    <a class="btn btn-link px-0 mb-3" [routerLink]="['/shop']">Back to products</a>
+    <p *ngIf="loading" role="status">Loading product...</p>
+    <p *ngIf="errorMessage" class="text-danger" role="alert">{{ errorMessage }}</p>
+
+    <section *ngIf="product as item" class="card">
+      <div class="card-body">
+        <h1 class="h2">{{ item.productName }}</h1>
+        <p class="text-muted">{{ item.productType }}</p>
+        <p class="fs-4">{{ item.price | currency }}</p>
+        <p *ngIf="item.discount > 0">Discount: {{ item.discount }}%</p>
+        <p>{{ item.quantity }} in stock</p>
+        <button class="btn btn-primary" type="button" [disabled]="item.quantity <= 0" (click)="addToCart()">
+          Add to cart
+        </button>
+        <p *ngIf="cartMessage" class="mt-3" role="status">{{ cartMessage }}</p>
+      </div>
+    </section>
+  </main>
+</app-page-layout>

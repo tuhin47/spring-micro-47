@@ -1,0 +1,42 @@
+<app-page-layout>
+  <main class="container py-4">
+    <h1 class="h2 mb-4">Checkout</h1>
+    <p *ngIf="errorMessage" class="text-danger" role="alert">{{ errorMessage }}</p>
+
+    <section *ngIf="orderId" class="alert alert-success" role="status">
+      <h2 class="h5">Order submitted</h2>
+      <p>Order ID: {{ orderId }}</p>
+      <p *ngIf="orderStatus">Order status: {{ orderStatus }}</p>
+      <p>Payment status: {{ paymentStatus }}</p>
+      <p *ngIf="loadingStatus">Checking the latest payment status...</p>
+      <p *ngIf="serverTotal !== undefined">Server-calculated total: {{ serverTotal | currency }}</p>
+      <a class="me-3" [routerLink]="['/shop/orders', orderId]">View order details</a>
+      <a class="me-3" [routerLink]="['/shop/orders']">Order history</a>
+      <a [routerLink]="['/shop']">Continue shopping</a>
+    </section>
+
+    <ng-container *ngIf="!orderId && cartService.items.length > 0; else emptyCart">
+      <ul class="list-group mb-4">
+        <li *ngFor="let item of cartService.items" class="list-group-item d-flex justify-content-between">
+          <span>{{ item.productName }} × {{ item.quantity }}</span>
+          <span>{{ item.unitPrice * item.quantity | currency }}</span>
+        </li>
+      </ul>
+      <p>Estimated subtotal: {{ cartService.subtotal | currency }}</p>
+      <p class="text-muted">The order service will confirm current prices and stock before creating the order.</p>
+      <form (ngSubmit)="placeOrder()">
+        <label class="form-label" for="payment-mode">Test payment mode</label>
+        <select id="payment-mode" class="form-select mb-3" name="paymentMode" [(ngModel)]="paymentMode">
+          <option *ngFor="let mode of paymentModes" [ngValue]="mode">{{ mode.replace('_', ' ') }}</option>
+        </select>
+        <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Submitting...' : 'Place order' }}
+        </button>
+      </form>
+    </ng-container>
+
+    <ng-template #emptyCart>
+      <p *ngIf="!orderId">Your cart is empty. <a [routerLink]="['/shop']">Browse products</a>.</p>
+    </ng-template>
+  </main>
+</app-page-layout>

@@ -1,0 +1,35 @@
+<app-page-layout>
+  <main class="container py-4">
+    <h1 class="h2 mb-4">Your cart</h1>
+    <p *ngIf="errorMessage" class="text-danger" role="alert">{{ errorMessage }}</p>
+
+    <ng-container *ngIf="cartService.items$ | async as items">
+      <p *ngIf="items.length === 0">Your cart is empty. <a [routerLink]="['/shop']">Browse products</a>.</p>
+      <div *ngIf="items.length > 0" class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Total</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items">
+              <th scope="row">{{ item.productName }}</th>
+              <td>{{ item.unitPrice | currency }}</td>
+              <td>
+                <input class="form-control" type="number" min="1" [max]="item.availableQuantity"
+                       [ngModel]="item.quantity" (ngModelChange)="updateQuantity(item.productId, $event)"
+                       name="quantity-{{ item.productId }}" [attr.aria-label]="'Quantity for ' + item.productName">
+              </td>
+              <td>{{ item.unitPrice * item.quantity | currency }}</td>
+              <td><button class="btn btn-outline-danger" type="button" (click)="removeProduct(item.productId)">Remove</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="d-flex flex-column align-items-end gap-2">
+          <p class="mb-0">Estimated subtotal: {{ cartService.subtotal | currency }}</p>
+          <p class="text-muted small">Final prices and availability are confirmed when you place the order.</p>
+          <a class="btn btn-primary" [routerLink]="['/shop/checkout']">Continue to checkout</a>
+        </div>
+      </div>
+    </ng-container>
+  </main>
+</app-page-layout>
