@@ -92,7 +92,7 @@
                         <ENVIRONMENT>production</ENVIRONMENT>
                         <EUREKA_CONTEXT_PATH>/registry</EUREKA_CONTEXT_PATH>
                         <EUREKA_SERVER_ADDRESS>http://serviceregistry:8761/registry/eureka</EUREKA_SERVER_ADDRESS>
-                        <IMAGE_TAG>0.7.1</IMAGE_TAG>
+                        <IMAGE_TAG>0.8.0</IMAGE_TAG>
                         <KC_HTTP_RELATIVE_PATH>sso</KC_HTTP_RELATIVE_PATH>
                         <KEYCLOAK_ADMIN_PASSWORD>admin</KEYCLOAK_ADMIN_PASSWORD>
                         <LOGSTASH_HOST>logstash</LOGSTASH_HOST>
@@ -115,7 +115,7 @@
                         <SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH>false</SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH>
                         <SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE>false
                         </SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE>
-                        <SPRING_PROFILES_ACTIVE>default</SPRING_PROFILES_ACTIVE>
+                        <SPRING_PROFILES_ACTIVE>default,dev</SPRING_PROFILES_ACTIVE>
                         <SQL_ROOT_PASSWORD>root</SQL_ROOT_PASSWORD>
                         <TRACING_URL>http://tracing:4317/</TRACING_URL>
                     </env>

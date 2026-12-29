@@ -36,6 +36,16 @@ In addition, the project follows the Gitflow workflow for managing continuous in
 
 For Production follow [this](./command.md)
 
+## Pre-push checks
+
+To run the build and Docker-based integration checks before each push, enable the repository hook once:
+
+```shell
+git config core.hooksPath .githooks
+```
+
+The hook runs `mvn clean install`, starts the production Compose environment with Maven, and runs the `testservice` container. A failed command prevents the push. These checks require Maven, Docker, and `docker-compose`, and may take several minutes. Repeat the setup command in each clone.
+
 ## Gitpod Integration
 
 You can use Gitpod to set up a fully functional development environment in the cloud with just one click.

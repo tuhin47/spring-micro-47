@@ -52,7 +52,7 @@ class AuthenticatedUserJwtAuthenticationConverterTest {
 
     @Test
     void rejectsJwtWithoutEmailClaim() {
-        Jwt jwt = Jwt.withTokenValue("token").header("alg", "none").build();
+        Jwt jwt = Jwt.withTokenValue("token").header("alg", "none").claim("sub", "user-123").build();
 
         assertThrows(OAuth2AuthenticationException.class, () -> new AuthenticatedUserJwtAuthenticationConverter(redisUserService).convert(jwt));
 
