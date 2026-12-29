@@ -3250,7 +3250,7 @@
               }
             },
             "url": {
-              "raw": "{{PRODUCT}}/product/excel?size=1&page=0&sort=productName,desc;id,asc",
+              "raw": "{{PRODUCT}}/product/excel?size=1&page=0&sort=productName,desc;id,asc&all=false",
               "host": [
                 "{{PRODUCT}}"
               ],
@@ -3270,6 +3270,10 @@
                 {
                   "key": "sort",
                   "value": "productName,desc;id,asc"
+                },
+                {
+                  "key": "all",
+                  "value": "false"
                 }
               ]
             }
@@ -3296,7 +3300,7 @@
                   }
                 },
                 "url": {
-                  "raw": "{{PRODUCT}}/product/excel?size=1&page=0&sort=productName,desc;id,asc",
+                  "raw": "{{PRODUCT}}/product/excel?size=1&page=0&sort=productName,desc;id,asc&all=false",
                   "host": [
                     "{{PRODUCT}}"
                   ],
@@ -3316,6 +3320,10 @@
                     {
                       "key": "sort",
                       "value": "productName,desc;id,asc"
+                    },
+                    {
+                      "key": "all",
+                      "value": "false"
                     }
                   ]
                 }
