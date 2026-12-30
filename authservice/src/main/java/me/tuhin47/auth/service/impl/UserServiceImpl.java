@@ -68,8 +68,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserRedis loadUserByUsername(final String email) throws UsernameNotFoundException {
-        return findUserByEmail(email);
+    public UserRedis loadUserByUsername(final String emailOrIdentifier) throws UsernameNotFoundException {
+        return findUserByEmail(emailOrIdentifier);
     }
 
     @Override
@@ -143,13 +143,15 @@ public class UserServiceImpl implements UserService {
         SignUpRequest signUpRequest = toUserRegistrationObject(registrationId, oAuth2UserInfo);
         User user = userRepository.findByEmail(signUpRequest.getEmail());
         if (user != null) {
-            if (!user.getProvider().equals(registrationId) && !user.getProvider().equals(SocialProvider.LOCAL.getProviderType())) {
-                throw new OAuth2AuthenticationProcessingException("Looks like you're signed up with " + user.getProvider() + " account. Please use your " + user.getProvider() + " account to login.");
+            if (user.getProvider() != GeneralUtils.toSocialProvider(registrationId) && user.getProvider() != SocialProvider.LOCAL) {
+                throw new OAuth2AuthenticationProcessingException("Looks like you're signed up with " + user.getProvider().getProviderType() + " account. Please use your " + user.getProvider().getProviderType() + " account to login.");
             }
-            user = updateExistingUser(user, oAuth2UserInfo);
+            user = updateExistingUser(user, oAuth2UserInfo, registrationId);
         } else {
             user = registerNewUser(signUpRequest);
         }
+
+        findUserByEmail(user.getEmail());
 
         LocalUser localUser = createLocalUser(user);
 
@@ -166,8 +168,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public User updateExistingUser(User existingUser, OAuth2UserInfo oAuth2UserInfo) {
+    public User updateExistingUser(User existingUser, OAuth2UserInfo oAuth2UserInfo, String registrationId) {
         existingUser.setDisplayName(oAuth2UserInfo.getName());
+        existingUser.setProviderUserId(oAuth2UserInfo.getId());
+        existingUser.setProvider(GeneralUtils.toSocialProvider(registrationId));
         return userRepository.save(existingUser);
     }
 

@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+
+source ~/.bash_aliases
+export JAVA_HOME="$HOME/.jdks/java25"
+export PATH="$JAVA_HOME/bin:$PATH"
+cd "$(git rev-parse --show-toplevel)"
+
+mvn -Dmaven.repo.local=$HOME/.m2/repository clean install
+docker compose -f docker-compose-prod.yml -p spring-micro-47 build
+mvn docker-compose:up -pl ./ -f pom.xml
+sleep 5s
+docker-compose -f docker-compose-prod.yml -p spring-micro-47 up --build testservice

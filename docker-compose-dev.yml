@@ -1,5 +1,3 @@
-version: '3.7'
-
 services:
 
   serviceregistry:
@@ -11,7 +9,7 @@ services:
     working_dir: /app
     command: sh /script/run.sh
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/actuator/health" ]
+      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/registry/actuator/health" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,6 +25,7 @@ services:
     environment:
       - DEUBG_PORT=18761
       - LOG_PATH=/tmp/logs/serviceregistry/
+      - EUREKA_CONTEXT_PATH
 
   configserver:
     build:
@@ -76,11 +75,17 @@ services:
       - LOGSTASH_HOST
       - SPRING_PROFILES_ACTIVE
       - LOG_PATH=/tmp/logs/apigateway/
+      - DOMAIN_SCHEME
+      - DOMAIN_NAME
+      - DOMAIN_PORT
+      - KC_HTTP_RELATIVE_PATH
     depends_on:
       configserver:
         condition: service_healthy
       redis:
         condition: service_started
+      keycloak:
+        condition: service_healthy
       serviceregistry:
         condition: service_healthy
     working_dir: /app
@@ -118,6 +123,9 @@ services:
       - MYSQL_DB=userdb
       - CLIENT_ID
       - CLIENT_SECRET
+      - KEYCLOAK_CLIENT_ID
+      - KEYCLOAK_CLIENT_SECRET
+      - KEYCLOAK_ISSUER_URI
       - TRACING_URL
       - METRICS_URL
       - REDIS_URL
@@ -132,9 +140,8 @@ services:
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE
     working_dir: /app
     command: sh /script/run.sh
-    restart: on-failure
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://authservice:7777/actuator/health" ]
+      test: [ "CMD", "curl" , "http://localhost:7777/actuator/health" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -143,7 +150,8 @@ services:
         condition: service_healthy
       configserver:
         condition: service_healthy
-    #      - logstash
+      keycloak:
+        condition: service_healthy
     networks:
       - backend
     volumes:
@@ -151,49 +159,47 @@ services:
       - $PROJECT_PATH/logs:/tmp/logs
       - $MAVEN_REPO:/root/.m2/repository
 
-  productservice:
+  chatservice:
     build:
-      context: productservice
+      context: chat-service
       dockerfile: ../dev.Dockerfile
-    image: 'tuhin47/productservice:dev'
-    container_name: productservice
+    profiles:
+      - all
+    image: 'tuhin47/chatservice:dev'
+    container_name: chatservice
     ports:
-      - "8081:8081"
-      - "18081:18081"
+      - "8084:8084"
+      - "18084:18084"
     environment:
-      - DEUBG_PORT=18081
-      - EUREKA_SERVER_ADDRESS
+      - DEUBG_PORT=18084
       - CONFIG_SERVER_URL
-      - MYSQL_HOST
-      - MYSQL_PORT
-      - MYSQL_USER
-      - MYSQL_PASSWORD
-      - MYSQL_DB=productdb
+      - EUREKA_SERVER_ADDRESS
+      - MONGO_AUTHENTICATION_DATABASE
+      - MONGO_DATABASE
+      - MONGO_HOST
+      - MONGO_PASSWORD
+      - MONGO_PORT
+      - MONGO_USERNAME
       - TRACING_URL
       - METRICS_URL
       - REDIS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST
       - SPRING_PROFILES_ACTIVE
-      - LOG_PATH=/tmp/logs/productservice/
+      - LOG_PATH=/tmp/logs/chatservice/
     working_dir: /app
     command: sh /script/run.sh
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://productservice:8081/actuator/health" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
     depends_on:
-      database:
+      mongo:
         condition: service_healthy
       configserver:
         condition: service_healthy
     networks:
       - backend
     volumes:
-      - $PROJECT_PATH/productservice:/app
-      - $PROJECT_PATH/logs:/tmp/logs
+      - $PROJECT_PATH/chat-service:/app
       - $MAVEN_REPO:/root/.m2/repository
+      - $PROJECT_PATH/logs:/tmp/logs
 
   orderservice:
     build:
@@ -240,47 +246,6 @@ services:
       - $PROJECT_PATH/logs:/tmp/logs
       - $MAVEN_REPO:/root/.m2/repository
 
-  chatservice:
-    build:
-      context: chat-service
-      dockerfile: ../dev.Dockerfile
-    profiles:
-      - all
-    image: 'tuhin47/chatservice:dev'
-    container_name: chatservice
-    ports:
-      - "8084:8084"
-      - "18084:18084"
-    environment:
-      - DEUBG_PORT=18084
-      - CONFIG_SERVER_URL
-      - EUREKA_SERVER_ADDRESS
-      - MONGO_AUTHENTICATION_DATABASE
-      - MONGO_DATABASE
-      - MONGO_HOST
-      - MONGO_PASSWORD
-      - MONGO_PORT
-      - MONGO_USERNAME
-      - TRACING_URL
-      - METRICS_URL
-      - NOAUTH_ENABLE
-      - LOGSTASH_HOST
-      - SPRING_PROFILES_ACTIVE
-      - LOG_PATH=/tmp/logs/chatservice/
-    working_dir: /app
-    command: sh /script/run.sh
-    depends_on:
-      mongo:
-        condition: service_healthy
-      configserver:
-        condition: service_healthy
-    networks:
-      - backend
-    volumes:
-      - $PROJECT_PATH/chat-service:/app
-      - $MAVEN_REPO:/root/.m2/repository
-      - $PROJECT_PATH/logs:/tmp/logs
-
   paymentservice:
     build:
       context: paymentservice
@@ -300,9 +265,9 @@ services:
       - MYSQL_USER
       - MYSQL_PASSWORD
       - TRACING_URL
-      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
+      - METRICS_URL
       - NOAUTH_ENABLE
       - LOGSTASH_HOST
       - SPRING_PROFILES_ACTIVE
@@ -326,39 +291,67 @@ services:
       - $PROJECT_PATH/logs:/tmp/logs
       - $MAVEN_REPO:/root/.m2/repository
 
+  productservice:
+    build:
+      context: productservice
+      dockerfile: ../dev.Dockerfile
+    image: 'tuhin47/productservice:dev'
+    container_name: productservice
+    ports:
+      - "8081:8081"
+      - "18081:18081"
+    environment:
+      - DEUBG_PORT=18081
+      - EUREKA_SERVER_ADDRESS
+      - CONFIG_SERVER_URL
+      - MYSQL_HOST
+      - MYSQL_PORT
+      - MYSQL_USER
+      - MYSQL_PASSWORD
+      - MYSQL_DB=productdb
+      - TRACING_URL
+      - METRICS_URL
+      - REDIS_URL
+      - NOAUTH_ENABLE
+      - LOGSTASH_HOST
+      - SPRING_PROFILES_ACTIVE
+      - LOG_PATH=/tmp/logs/productservice/
+      - DOMAIN_SCHEME
+      - DOMAIN_NAME
+      - DOMAIN_PORT
+      - KC_HTTP_RELATIVE_PATH
+    working_dir: /app
+    command: sh /script/run.sh
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://productservice:8081/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      database:
+        condition: service_healthy
+      configserver:
+        condition: service_healthy
+    networks:
+      - backend
+    volumes:
+      - $PROJECT_PATH/productservice:/app
+      - $PROJECT_PATH/logs:/tmp/logs
+      - $MAVEN_REPO:/root/.m2/repository
+
+  axonserver:
+    extends:
+      service: axonserver
+      file: docker-compose.common.yml
+
   boilerplate:
     extends:
       file: docker-compose.common.yml
       service: boilerplate
 
-  #  zipkin:
-  #    extends:
-  #      service: zipkin
-  #      file: docker-compose.common.yml
-
-  tracing:
-    extends:
-      file: docker-compose.common.yml
-      service: tracing
-
-  jaeger-service:
-    extends:
-      file: docker-compose.common.yml
-      service: jaeger-service
-
-  redis:
-    extends:
-      service: redis
-      file: docker-compose.common.yml
-
   database:
     extends:
       service: database
-      file: docker-compose.common.yml
-
-  mongo:
-    extends:
-      service: mongo
       file: docker-compose.common.yml
 
   elasticsearch:
@@ -366,12 +359,15 @@ services:
       service: elasticsearch
       file: docker-compose.elk.yml
 
-  logstash:
-    depends_on:
-      - elasticsearch
+  jaeger-service:
     extends:
-      service: logstash
-      file: docker-compose.elk.yml
+      file: docker-compose.common.yml
+      service: jaeger-service
+
+  keycloak:
+    extends:
+      file: docker-compose.common.yml
+      service: keycloak
 
   kibana:
     depends_on:
@@ -380,29 +376,53 @@ services:
       service: kibana
       file: docker-compose.elk.yml
 
-  axonserver:
-    extends:
-      service: axonserver
-      file: docker-compose.common.yml
-
-
   localstack:
     extends:
       service: localstack
       file: docker-compose.common.yml
 
+  logstash:
+    depends_on:
+      - elasticsearch
+    extends:
+      service: logstash
+      file: docker-compose.elk.yml
+  proxy:
+    depends_on:
+      serviceregistry:
+        condition: service_started
+      keycloak:
+        condition: service_started
+      apigateway:
+        condition: service_started
+    extends:
+      file: docker-compose.common.yml
+      service: proxy
+
   mailcatcher:
-    image: schickling/mailcatcher
-    networks:
-      - backend
-    ports:
-      - '1080:1080' # MailCatcher web interface
-      - '1025:1025' # MailCatcher SMTP server
+    extends:
+      service: mailcatcher
+      file: docker-compose.common.yml
+
+  mongo:
+    extends:
+      service: mongo
+      file: docker-compose.common.yml
+
+  redis:
+    extends:
+      service: redis
+      file: docker-compose.common.yml
 
   testservice:
     extends:
       service: testservice
       file: docker-compose.common.yml
+
+  tracing:
+    extends:
+      file: docker-compose.common.yml
+      service: tracing
 
 networks:
   backend:
@@ -414,21 +434,9 @@ volumes:
     driver: local
   axonserver-data:
     driver: local
-  #    driver_opts:
-  #      type: none
-  #      device: ${PWD}/axon/data
-  #      o: bind
   axonserver-events:
     driver: local
-  #    driver_opts:
-  #      type: none
-  #      device: ${PWD}/axon/events
-  #      o: bind
   axonserver-config:
     driver: local
-  #    driver_opts:
-  #      type: none
-  #      device: ${PWD}/axon/config
-  #      o: bind
   esdata:
     driver: local

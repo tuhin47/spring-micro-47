@@ -40,6 +40,7 @@ public class OrderProcessingSaga {
         var paymentCommand = CreatePaymentCommand.builder()
                                                  .paymentId(UUID.randomUUID().toString())
                                                  .orderId(event.getOrderId())
+                                                 .amount(event.getAmount())
                                                  .build();
 
         log.info("handle() called with: paymentCommand = [" + paymentCommand + "]");

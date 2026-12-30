@@ -6,14 +6,25 @@ spring:
     web-application-type: reactive
   cloud:
     gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
       server:
         webflux:
           routes:
+            # Authorization-server
+            - id: authorization-server
+              uri: http://keycloak:8080
+              predicates:
+                - Path=/kc/**
+              filters:
+                - StripPrefix=1
             - id: ORDER-SERVICE
               uri: lb://ORDER-SERVICE
               predicates:
                 - Path=/order/**
               filters:
+                - TokenRelay=
+                - SaveSession
                 - name: CircuitBreaker
                   args:
                     name: ORDER-SERVICE
@@ -27,6 +38,8 @@ spring:
               predicates:
                 - Path=/payment/**
               filters:
+                - TokenRelay=
+                - SaveSession
                 - name: CircuitBreaker
                   args:
                     name: PAYMENT-SERVICE
@@ -40,6 +53,8 @@ spring:
               predicates:
                 - Path=/product/**
               filters:
+                - TokenRelay=
+                - SaveSession
                 - name: CircuitBreaker
                   args:
                     name: PRODUCT-SERVICE
@@ -53,6 +68,8 @@ spring:
               predicates:
                 - Path=/auth/**,/oauth2/**,/roles/**,/privileges/**,/menu/**
               filters:
+                - TokenRelay=
+                - SaveSession
                 - name: CircuitBreaker
                   args:
                     name: AUTH-SERVICE

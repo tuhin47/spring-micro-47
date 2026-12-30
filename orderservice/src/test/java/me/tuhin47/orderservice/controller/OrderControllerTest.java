@@ -1,7 +1,7 @@
 package me.tuhin47.orderservice.controller;
 
 import me.tuhin47.orderservice.dummy.TopOrderDtoDummy;
-import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.config.security.AuthenticatedUser;
 import me.tuhin47.core.enums.PaymentMode;
 import me.tuhin47.orderservice.payload.request.OrderRequest;
 import me.tuhin47.orderservice.service.OrderService;
@@ -56,10 +56,10 @@ public class OrderControllerTest {
                                                 .totalAmount(50)
                                                 .paymentMode(PaymentMode.CASH)
                                                 .build();
-        UserRedis userRedis = new UserRedis("user@example.com", "user-1", "User", "password", "local", Set.of("ROLE_USER"), null);
+        AuthenticatedUser user = new AuthenticatedUser("user-1", "user@example.com", "User", Set.of("ROLE_USER"));
         when(orderService.createOrder(orderRequest, "user-1")).thenReturn("order-1");
 
-        ResponseEntity<String> response = orderController.createOrder(orderRequest, userRedis);
+        ResponseEntity<String> response = orderController.createOrder(orderRequest, user);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals("order-1", response.getBody());

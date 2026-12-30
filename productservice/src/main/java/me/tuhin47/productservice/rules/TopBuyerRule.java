@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import me.tuhin47.client.OrderService;
 import me.tuhin47.config.RequestDataHolder;
 import me.tuhin47.config.redis.RedisUserService;
-import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.config.security.AuthenticatedUser;
 import me.tuhin47.payload.response.ProductResponse;
 import me.tuhin47.payload.response.ProductsPrice;
 import me.tuhin47.payload.response.TopOrderDto;
@@ -30,7 +30,7 @@ public class TopBuyerRule implements ProductDiscount {
     @Override
     public boolean evaluate(ProductsPrice productsPrice) {
 
-        UserRedis currentUser = RedisUserService.getCurrentUser();
+        AuthenticatedUser currentUser = RedisUserService.getCurrentUser();
         if (currentUser == null || currentUser.getUserId() == null) {
             return false;
         }
@@ -54,7 +54,7 @@ public class TopBuyerRule implements ProductDiscount {
         return false;
     }
 
-    private static boolean currenUserMatch(List<TopOrderDto> list, UserRedis currentUser) {
+    private static boolean currenUserMatch(List<TopOrderDto> list, AuthenticatedUser currentUser) {
         if (list == null || list.isEmpty()) {
             return false;
         }

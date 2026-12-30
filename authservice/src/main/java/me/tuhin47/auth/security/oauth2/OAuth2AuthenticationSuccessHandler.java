@@ -10,6 +10,7 @@ import me.tuhin47.auth.util.CookieUtils;
 import me.tuhin47.config.AppProperties;
 import me.tuhin47.jwt.TokenProvider;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -25,6 +26,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     private final TokenProvider tokenProvider;
     private final AppProperties appProperties;
     private final HttpCookieOAuth2AuthorizationRequestRepository httpCookieOAuth2AuthorizationRequestRepository;
+    private final UserDetailsService userDetailsService;
 
 
     @Override
@@ -51,6 +53,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         String targetUrl = redirectUri.orElse(getDefaultTargetUrl());
         LocalUser user = (LocalUser) authentication.getPrincipal();
         String token = tokenProvider.createToken(true, user.getUserNameOrEmail());
+        userDetailsService.loadUserByUsername(user.getUserNameOrEmail());
 
         return UriComponentsBuilder.fromUriString(targetUrl).queryParam("token", token).build().toUriString();
     }

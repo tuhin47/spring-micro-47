@@ -19,6 +19,9 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8761
+          env:
+            - name: EUREKA_CONTEXT_PATH
+              value: /registry
 
 ---
 # headless service
