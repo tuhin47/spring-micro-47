@@ -84,8 +84,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-      keycloak:
-        condition: service_healthy
       serviceregistry:
         condition: service_healthy
     working_dir: /app

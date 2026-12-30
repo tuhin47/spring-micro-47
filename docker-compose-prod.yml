@@ -67,10 +67,10 @@ services:
     depends_on:
       configserver:
         condition: service_healthy
-      keycloak:
-        condition: service_healthy
       redis:
         condition: service_started
+      serviceregistry:
+        condition: service_healthy
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://apigateway:9090/actuator/health" ]
       interval: 10s
