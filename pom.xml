@@ -96,7 +96,6 @@
                         <KC_HTTP_RELATIVE_PATH>sso</KC_HTTP_RELATIVE_PATH>
                         <KEYCLOAK_ADMIN_PASSWORD>admin</KEYCLOAK_ADMIN_PASSWORD>
                         <LOGSTASH_HOST>logstash</LOGSTASH_HOST>
-                        <LOGSTASH_URL>logstash</LOGSTASH_URL>
                         <MONGO_AUTHENTICATION_DATABASE>admin</MONGO_AUTHENTICATION_DATABASE>
                         <MONGO_DATABASE>chat_service</MONGO_DATABASE>
                         <MONGO_HOST>mongo</MONGO_HOST>
