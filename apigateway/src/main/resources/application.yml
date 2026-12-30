@@ -29,6 +29,8 @@ authorities-mapping:
       claims:
         - jsonPath: $.realm_access.roles
         - jsonPath: $.resource_access.*.roles
+logout:
+  post-logout-redirect-uri: ${FRONTEND_URL:http://localhost:4200}/home
 origins:
   allowedOrigins: ${ALLOWED_ORIGINS:http://localhost:4200}
 management:

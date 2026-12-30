@@ -84,7 +84,7 @@ public class WebSecurityConfig {
         http.oauth2Login(withDefaults());
         http.logout(logout -> {
             logout.logoutSuccessHandler(
-                new DelegatingOidcClientInitiatedServerLogoutSuccessHandler(clientRegistrationRepository, logoutProperties, "{baseUrl}"));
+                new DelegatingOidcClientInitiatedServerLogoutSuccessHandler(clientRegistrationRepository, logoutProperties, logoutProperties.getPostLogoutRedirectUri()));
         });
         //http.csrf(ServerHttpSecurity.CsrfSpec::disable);
         ServerWebExchangeMatcher customCsrfMatcher = exchange -> {
@@ -229,6 +229,7 @@ public class WebSecurityConfig {
     @ConfigurationProperties(prefix = "logout")
     static class LogoutProperties {
         private Map<String, LogoutProperties.ProviderLogoutProperties> registration = new HashMap<>();
+        private String postLogoutRedirectUri;
 
         @Data
         static class ProviderLogoutProperties {

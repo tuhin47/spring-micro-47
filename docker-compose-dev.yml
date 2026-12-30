@@ -78,6 +78,7 @@ services:
       - DOMAIN_NAME
       - DOMAIN_PORT
       - KC_HTTP_RELATIVE_PATH
+      - FRONTEND_URL
       - LOG_PATH=/tmp/logs/apigateway/
     depends_on:
       configserver:

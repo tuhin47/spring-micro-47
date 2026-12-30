@@ -783,7 +783,7 @@
         "client.secret.creation.time": "1713148612",
         "backchannel.logout.session.required": "true",
         "backchannel.logout.url": "http://gateway:9090/sso/logout/connect/back-channel/tuhin47",
-        "post.logout.redirect.uris": "http://localhost:9090/*##http://127.0.0.1:9090/*##https://localhost:9090/*##https://127.0.0.1:9090/*##http://gateway:9090/*##https://gateway:9090/*",
+        "post.logout.redirect.uris": "http://localhost:9090/*##http://127.0.0.1:9090/*##https://localhost:9090/*##https://127.0.0.1:9090/*##http://gateway:9090/*##https://gateway:9090/*##http://localhost:4200/home",
         "oauth2.device.authorization.grant.enabled": "false",
         "display.on.consent.screen": "false",
         "backchannel.logout.revoke.offline.tokens": "false"
