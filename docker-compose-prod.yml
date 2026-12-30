@@ -6,8 +6,6 @@ services:
       context: service-registry
       dockerfile: ../Dockerfile
     image: tuhin47/serviceregistry:${IMAGE_TAG}
-    ports:
-      - "8761:8761"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/registry/actuator/health" ]
       interval: 10s
@@ -16,7 +14,6 @@ services:
     networks:
       - backend
     environment:
-      - EUREKA_CONTEXT_PATH
       - LOG_PATH=/tmp/logs/serviceregistry/
 
   configserver:
@@ -24,8 +21,6 @@ services:
       context: configserver
       dockerfile: ../Dockerfile
     image: tuhin47/configserver:${IMAGE_TAG}
-    ports:
-      - "9296:9296"
     environment:
       - EUREKA_SERVER_ADDRESS
       - METRICS_URL
@@ -47,8 +42,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "9090:9090"
     environment:
       - EUREKA_SERVER_ADDRESS
       - CONFIG_SERVER_URL
@@ -144,8 +137,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "8084:8084"
     environment:
       - CONFIG_SERVER_URL
       - EUREKA_SERVER_ADDRESS
@@ -179,8 +170,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "8082:8082"
     environment:
       - EUREKA_SERVER_ADDRESS
       - CONFIG_SERVER_URL
@@ -225,8 +214,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "8083:8083"
     environment:
       - MYSQL_DB=paymentdb
       - EUREKA_SERVER_ADDRESS
@@ -271,8 +258,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "8081:8081"
     environment:
       - EUREKA_SERVER_ADDRESS
       - CONFIG_SERVER_URL

@@ -1,5 +1,5 @@
 domain: ${DOMAIN_SCHEME:http}://${DOMAIN_NAME:gateway}:${DOMAIN_PORT:8888}
-issuer: ${domain}/${KC_HTTP_RELATIVE_PATH:sso}/realms/tuhin47
+keycloak-issuer-uri: ${domain}/${KC_HTTP_RELATIVE_PATH:sso}/realms/tuhin47
 client-id: tuhin47-confidential
 client-secret: secret
 
@@ -13,7 +13,7 @@ spring:
       client:
         provider:
           tuhin47:
-            issuer-uri: ${issuer}
+            issuer-uri: ${keycloak-issuer-uri}
         registration:
           tuhin47:
             redirect-uri: ${domain}/login/oauth2/code/tuhin47
@@ -25,7 +25,7 @@ spring:
 
 authorities-mapping:
   issuers:
-    - uri: ${issuer}
+    - uri: ${keycloak-issuer-uri}
       claims:
         - jsonPath: $.realm_access.roles
         - jsonPath: $.resource_access.*.roles

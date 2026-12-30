@@ -25,7 +25,6 @@ services:
     environment:
       - DEUBG_PORT=18761
       - LOG_PATH=/tmp/logs/serviceregistry/
-      - EUREKA_CONTEXT_PATH
 
   configserver:
     build:
