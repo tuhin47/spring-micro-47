@@ -1,5 +1,3 @@
-version: '3.7'
-
 services:
 
 
@@ -8,26 +6,25 @@ services:
       context: service-registry
       dockerfile: ../Dockerfile
     image: tuhin47/serviceregistry:${IMAGE_TAG}
-    ports:
-      - "8761:8761"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/actuator/health" ]
+      test: [ "CMD", "curl", "-f", "http://serviceregistry:8761/registry/actuator/health" ]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
       - backend
+    environment:
+      - LOG_PATH=/tmp/logs/serviceregistry/
 
   configserver:
     build:
       context: configserver
       dockerfile: ../Dockerfile
     image: tuhin47/configserver:${IMAGE_TAG}
-    ports:
-      - "9296:9296"
     environment:
       - EUREKA_SERVER_ADDRESS
       - METRICS_URL
+      - LOG_PATH=/tmp/logs/configserver/
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://configserver:9296/actuator/health" ]
       interval: 10s
@@ -45,8 +42,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "9090:9090"
     environment:
       - EUREKA_SERVER_ADDRESS
       - CONFIG_SERVER_URL
@@ -55,6 +50,14 @@ services:
       - REDIS_URL
       - ALLOWED_ORIGINS
       - NOAUTH_ENABLE
+      - LOGSTASH_HOST
+      - SPRING_PROFILES_ACTIVE
+      - DOMAIN_SCHEME
+      - DOMAIN_NAME
+      - DOMAIN_PORT
+      - KC_HTTP_RELATIVE_PATH
+      - FRONTEND_URL
+      - LOG_PATH=/tmp/logs/apigateway/
     depends_on:
       configserver:
         condition: service_healthy
@@ -89,102 +92,36 @@ services:
       - MYSQL_DB=userdb
       - CLIENT_ID
       - CLIENT_SECRET
+      - KEYCLOAK_CLIENT_ID
+      - KEYCLOAK_CLIENT_SECRET
+      - KEYCLOAK_ISSUER_URI
       - TRACING_URL
       - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
       - NOAUTH_ENABLE
+      - LOGSTASH_HOST
+      - SPRING_PROFILES_ACTIVE
+      - DOMAIN_SCHEME
+      - DOMAIN_NAME
+      - DOMAIN_PORT
+      - KC_HTTP_RELATIVE_PATH
+      - LOG_PATH=/tmp/logs/authservice/
       - SPRING_MAIL_HOST
       - SPRING_MAIL_PORT
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE
-    working_dir: /app
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://authservice:7777/actuator/health" ]
       interval: 10s
       timeout: 5s
       retries: 5
     depends_on:
-      mailcatcher:
-        condition: service_started
       database:
         condition: service_healthy
       configserver:
         condition: service_healthy
-    #      - logstash
-    networks:
-      - backend
-
-
-  productservice:
-    build:
-      context: productservice
-      dockerfile: ../Dockerfile
-    image: tuhin47/productservice:${IMAGE_TAG}
-    deploy:
-      restart_policy:
-        max_attempts: 3
-        condition: on-failure
-    ports:
-      - "8081:8081"
-    environment:
-      - EUREKA_SERVER_ADDRESS
-      - CONFIG_SERVER_URL
-      - MYSQL_HOST
-      - MYSQL_PORT
-      - MYSQL_USER
-      - MYSQL_PASSWORD
-      - MYSQL_DB=productdb
-      - TRACING_URL
-      - METRICS_URL
-      - REDIS_URL
-      - NOAUTH_ENABLE
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://productservice:8081/actuator/health" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    depends_on:
-      database:
-        condition: service_healthy
-      configserver:
-        condition: service_healthy
-    networks:
-      - backend
-
-  orderservice:
-    build:
-      context: orderservice
-      dockerfile: ../Dockerfile
-    image: tuhin47/orderservice:${IMAGE_TAG}
-    deploy:
-      restart_policy:
-        max_attempts: 3
-        condition: on-failure
-    ports:
-      - "8082:8082"
-    environment:
-      - EUREKA_SERVER_ADDRESS
-      - CONFIG_SERVER_URL
-      - MYSQL_HOST
-      - MYSQL_PORT
-      - MYSQL_USER
-      - MYSQL_PASSWORD
-      - MYSQL_DB=orderdb
-      - TRACING_URL
-      - METRICS_URL
-      - REDIS_URL
-      - AXON_SERVER_URL
-      - NOAUTH_ENABLE
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://orderservice:8082/actuator/health" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    depends_on:
-      database:
-        condition: service_healthy
-      configserver:
+      keycloak:
         condition: service_healthy
     networks:
       - backend
@@ -200,8 +137,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "8084:8084"
     environment:
       - CONFIG_SERVER_URL
       - EUREKA_SERVER_ADDRESS
@@ -213,7 +148,11 @@ services:
       - MONGO_USERNAME
       - TRACING_URL
       - METRICS_URL
+      - REDIS_URL
       - NOAUTH_ENABLE
+      - LOGSTASH_HOST
+      - SPRING_PROFILES_ACTIVE
+      - LOG_PATH=/tmp/logs/chatservice/
     depends_on:
       mongo:
         condition: service_healthy
@@ -222,6 +161,49 @@ services:
     networks:
       - backend
 
+  orderservice:
+    build:
+      context: orderservice
+      dockerfile: ../Dockerfile
+    image: tuhin47/orderservice:${IMAGE_TAG}
+    deploy:
+      restart_policy:
+        max_attempts: 3
+        condition: on-failure
+    environment:
+      - EUREKA_SERVER_ADDRESS
+      - CONFIG_SERVER_URL
+      - MYSQL_HOST
+      - MYSQL_PORT
+      - MYSQL_USER
+      - MYSQL_PASSWORD
+      - MYSQL_DB=orderdb
+      - TRACING_URL
+      - METRICS_URL
+      - REDIS_URL
+      - AXON_SERVER_URL
+      - NOAUTH_ENABLE
+      - LOGSTASH_HOST
+      - SPRING_PROFILES_ACTIVE
+      - DOMAIN_SCHEME
+      - DOMAIN_NAME
+      - DOMAIN_PORT
+      - KC_HTTP_RELATIVE_PATH
+      - LOG_PATH=/tmp/logs/orderservice/
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://orderservice:8082/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      database:
+        condition: service_healthy
+      configserver:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - backend
 
   paymentservice:
     build:
@@ -232,8 +214,6 @@ services:
       restart_policy:
         max_attempts: 3
         condition: on-failure
-    ports:
-      - "8083:8083"
     environment:
       - MYSQL_DB=paymentdb
       - EUREKA_SERVER_ADDRESS
@@ -243,10 +223,17 @@ services:
       - MYSQL_USER
       - MYSQL_PASSWORD
       - TRACING_URL
-      - METRICS_URL
       - REDIS_URL
       - AXON_SERVER_URL
+      - METRICS_URL
       - NOAUTH_ENABLE
+      - LOGSTASH_HOST
+      - SPRING_PROFILES_ACTIVE
+      - DOMAIN_SCHEME
+      - DOMAIN_NAME
+      - DOMAIN_PORT
+      - KC_HTTP_RELATIVE_PATH
+      - LOG_PATH=/tmp/logs/paymentservice/
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://paymentservice:8083/actuator/health" ]
       interval: 10s
@@ -256,6 +243,51 @@ services:
       database:
         condition: service_healthy
       configserver:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - backend
+
+  productservice:
+    build:
+      context: productservice
+      dockerfile: ../Dockerfile
+    image: tuhin47/productservice:${IMAGE_TAG}
+    deploy:
+      restart_policy:
+        max_attempts: 3
+        condition: on-failure
+    environment:
+      - EUREKA_SERVER_ADDRESS
+      - CONFIG_SERVER_URL
+      - MYSQL_HOST
+      - MYSQL_PORT
+      - MYSQL_USER
+      - MYSQL_PASSWORD
+      - MYSQL_DB=productdb
+      - TRACING_URL
+      - METRICS_URL
+      - REDIS_URL
+      - NOAUTH_ENABLE
+      - LOGSTASH_HOST
+      - SPRING_PROFILES_ACTIVE
+      - DOMAIN_SCHEME
+      - DOMAIN_NAME
+      - DOMAIN_PORT
+      - KC_HTTP_RELATIVE_PATH
+      - LOG_PATH=/tmp/logs/productservice/
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://productservice:8081/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      database:
+        condition: service_healthy
+      configserver:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     networks:
       - backend
@@ -273,34 +305,19 @@ services:
       - $MAVEN_REPO:/root/.m2/repository
     command: mvn clean package -DskipTests
 
+  axonserver:
+    extends:
+      service: axonserver
+      file: docker-compose.common.yml
+
   boilerplate:
     extends:
       file: docker-compose.common.yml
       service: boilerplate
 
-  tracing:
-    extends:
-      file: docker-compose.common.yml
-      service: tracing
-
-  jaeger-service:
-    extends:
-      file: docker-compose.common.yml
-      service: jaeger-service
-
-  redis:
-    extends:
-      service: redis
-      file: docker-compose.common.yml
-
   database:
     extends:
       service: database
-      file: docker-compose.common.yml
-
-  mongo:
-    extends:
-      service: mongo
       file: docker-compose.common.yml
 
   elasticsearch:
@@ -308,12 +325,15 @@ services:
       service: elasticsearch
       file: docker-compose.elk.yml
 
-  logstash:
-    depends_on:
-      - elasticsearch
+  jaeger-service:
     extends:
-      service: logstash
-      file: docker-compose.elk.yml
+      file: docker-compose.common.yml
+      service: jaeger-service
+
+  keycloak:
+    extends:
+      file: docker-compose.common.yml
+      service: keycloak
 
   kibana:
     depends_on:
@@ -322,20 +342,42 @@ services:
       service: kibana
       file: docker-compose.elk.yml
 
-  axonserver:
-    extends:
-      service: axonserver
-      file: docker-compose.common.yml
-
-
   localstack:
     extends:
       service: localstack
       file: docker-compose.common.yml
 
+  logstash:
+    depends_on:
+      - elasticsearch
+    extends:
+      service: logstash
+      file: docker-compose.elk.yml
+  proxy:
+    depends_on:
+      serviceregistry:
+        condition: service_started
+      keycloak:
+        condition: service_started
+      apigateway:
+        condition: service_started
+    extends:
+      file: docker-compose.common.yml
+      service: proxy
+
   mailcatcher:
     extends:
       service: mailcatcher
+      file: docker-compose.common.yml
+
+  mongo:
+    extends:
+      service: mongo
+      file: docker-compose.common.yml
+
+  redis:
+    extends:
+      service: redis
       file: docker-compose.common.yml
 
   testservice:
@@ -343,6 +385,10 @@ services:
       service: testservice
       file: docker-compose.common.yml
 
+  tracing:
+    extends:
+      file: docker-compose.common.yml
+      service: tracing
 
 networks:
   backend:
@@ -354,21 +400,9 @@ volumes:
     driver: local
   axonserver-data:
     driver: local
-  #    driver_opts:
-  #      type: none
-  #      device: ${PWD}/axon/data
-  #      o: bind
   axonserver-events:
     driver: local
-  #    driver_opts:
-  #      type: none
-  #      device: ${PWD}/axon/events
-  #      o: bind
   axonserver-config:
     driver: local
-  #    driver_opts:
-  #      type: none
-  #      device: ${PWD}/axon/config
-  #      o: bind
   esdata:
     driver: local

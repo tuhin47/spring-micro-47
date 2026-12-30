@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import me.tuhin47.auth.security.oauth2.SocialProvider;
 import me.tuhin47.entity.audit.DateAudit;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
@@ -42,14 +43,11 @@ public class User extends DateAudit<String> implements Serializable {
     @Column(length = 36, nullable = false, updatable = false)
     private String id;
 
-    @Column(name = "provider_user_id")
-    private String providerUserId;
-
     @Column(nullable = false, unique = true)
     private String email;
 
     @Column(name = "enabled", columnDefinition = "BIT", length = 1)
-    private boolean enabled;
+    private boolean enabled = true;
 
     @Column(name = "display_name")
     private String displayName;
@@ -59,7 +57,11 @@ public class User extends DateAudit<String> implements Serializable {
     @Column(nullable = false, length = 20)
     private String password;
 
-    private String provider;
+    @Column(name = "provider_user_id")
+    private String providerUserId;
+
+    @Enumerated(EnumType.STRING)
+    private SocialProvider provider;
 
     @Column(name = "using_2fa")
     private boolean using2FA;

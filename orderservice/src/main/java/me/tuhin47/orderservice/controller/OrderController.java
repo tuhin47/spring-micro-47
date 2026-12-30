@@ -7,7 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.tuhin47.config.annotations.CurrentUser;
-import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.config.security.AuthenticatedUser;
 import me.tuhin47.orderservice.payload.request.OrderRequest;
 import me.tuhin47.orderservice.payload.response.OrderResponseWithDetails;
 import me.tuhin47.orderservice.service.OrderService;
@@ -43,10 +43,10 @@ public class OrderController {
     @PostMapping
     @Operation(summary = "Create a new order")
     public ResponseEntity<String> createOrder(@RequestBody @Valid OrderRequest orderRequest,
-                                              @Parameter(hidden = true) @CurrentUser UserRedis userRedis) {
+                                              @Parameter(hidden = true) @CurrentUser AuthenticatedUser user) {
         log.info("Creating order for request: {}", orderRequest);
 
-        String orderId = orderService.createOrder(orderRequest, userRedis.getUserId());
+        String orderId = orderService.createOrder(orderRequest, user.getUserId());
         log.info("Order creation command completed for orderId={}", orderId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(orderId);

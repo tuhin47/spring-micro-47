@@ -1,13 +1,12 @@
 package me.tuhin47.entity.security;
 
 import lombok.extern.slf4j.Slf4j;
-import me.tuhin47.config.redis.RedisUserService;
+import org.springframework.security.core.context.SecurityContextHolder;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ser.BeanPropertyWriter;
 import tools.jackson.databind.ser.std.StdSerializer;
 
-import java.util.Objects;
 import java.util.Set;
 
 @Slf4j
@@ -21,9 +20,11 @@ public class SensitiveReadSerializer extends StdSerializer<Object> {
 
     @Override
     public void serialize(Object value, JsonGenerator gen, SerializationContext provider) {
-        var userRoles = Objects.requireNonNull(RedisUserService.getCurrentUser()).getAuthorityNames();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean hasAllowedRole = authentication != null && authentication.getAuthorities().stream()
+            .anyMatch(authority -> allowedRoles.contains(authority.getAuthority()));
 
-        if (!allowedRoles.isEmpty() && allowedRoles.stream().noneMatch(userRoles::contains)) {
+        if (!allowedRoles.isEmpty() && !hasAllowedRole) {
             gen.writeString("");
         } else {
             provider.findValueSerializer(value.getClass()).serialize(value, gen, provider);

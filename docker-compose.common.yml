@@ -1,6 +1,19 @@
-version: '3.7'
-
 services:
+  axonserver:
+    image: axoniq/axonserver:2024.1.4
+    hostname: axonserver
+    environment:
+      - AXONIQ_AXONSERVER_STANDALONE=true
+    volumes:
+      - axonserver-data:/data
+      - axonserver-events:/eventdata
+      - axonserver-config:/config:ro
+    ports:
+      - '8024:8024'
+      - '8124:8124'
+      - '8224:8224'
+    networks:
+      - backend
 
   boilerplate:
     build:
@@ -23,6 +36,8 @@ services:
     build:
       context: ./otel
       dockerfile: ./Dockerfile
+    profiles:
+      - all
     ports:
       - "4317:4317"
       - "4318:4318"
@@ -36,6 +51,8 @@ services:
       - "6831:6831/udp"
       - "6832:6832/udp"
       - "14250"
+    profiles:
+      - all
     networks:
       - backend
 
@@ -76,7 +93,6 @@ services:
     image: mysql:8.0
     ports:
       - ${MYSQL_PORT}:3306
-    restart: always
     environment:
       - MYSQL_USER=extra
       - MYSQL_PORT
@@ -91,6 +107,97 @@ services:
       test: [ "CMD", "mysqladmin" ,"ping", "-h", "127.0.0.1" ]
       timeout: 20s
       retries: 10
+
+  keycloak:
+    container_name: keycloak
+    image: keycloak/keycloak:25.0.6
+    command:
+      - start-dev
+      - --import-realm
+    ports:
+      - "8080:8080"
+    volumes:
+      - ${PROJECT_PATH}/keycloak/import/:/opt/keycloak/data/import/
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: mysql
+      KC_DB_URL: jdbc:mysql://database:3306/keycloak?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      KC_DB_USERNAME: root
+      KC_DB_PASSWORD: ${SQL_ROOT_PASSWORD}
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME: ${DOMAIN_SCHEME}://${DOMAIN_NAME}:${DOMAIN_PORT}/${KC_HTTP_RELATIVE_PATH}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME_STRICT: true
+      KC_HTTP_RELATIVE_PATH: /${KC_HTTP_RELATIVE_PATH}/
+      KC_HTTP_ENABLED: true
+      KC_HEALTH_ENABLED: true
+      KC_METRICS_ENABLED: true
+    #      KC_LOG_LEVEL: DEBUG
+    networks:
+      - backend
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  proxy:
+    container_name: gateway
+    build:
+      context: keycloak
+      dockerfile: Dockerfile
+    ports:
+      - "8888:8888"
+      - "443:443"
+    restart: unless-stopped
+    networks:
+      - backend
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8888/sso" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  localstack:
+    container_name: localstack
+    profiles:
+      - localstack
+    image: localstack/localstack:3.2.0
+    environment:
+      - DEBUG=1
+      - USE_SSL=0
+      - AWS_CBOR_DISABLE=1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - HOSTNAME=localstack
+      - SERVICES=s3,sns,sqs
+      - AWS_DEFAULT_REGION=us-east-1
+    ports:
+      - '4566-4583:4566-4583'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./aws-reactive/script/localstack/s3/init-s3-bucket.sh:/docker-entrypoint-initaws.d/init-s3-bucket.sh
+      - ./aws-reactive/script/localstack/snssqs/init-sns-sqs.sh:/docker-entrypoint-initaws.d/init-sns-sqs.sh
+
+  mailcatcher:
+    container_name: mailcatcher
+    image: schickling/mailcatcher
+    ports:
+      - '1080:1080'
+      - '1025:1025'
+    networks:
+      - backend
+    environment:
+      - HTTPPATH=/mails
+    healthcheck:
+      test: [ "CMD", "wget", "--spider" , "http://mailcatcher:1080" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   mongo:
     image: mongo
@@ -117,58 +224,6 @@ services:
     networks:
       - backend
 
-  axonserver:
-    image: axoniq/axonserver:2024.1.4
-    hostname: axonserver
-    environment:
-      - AXONIQ_AXONSERVER_STANDALONE=true
-    #      - AXONIQ_AXONSERVER_DEVMODE_ENABLED=true
-    volumes:
-      - axonserver-data:/data
-      - axonserver-events:/eventdata
-      - axonserver-config:/config:ro
-    ports:
-      - '8024:8024'
-      - '8124:8124'
-      - '8224:8224'
-    networks:
-      - backend
-
-  localstack:
-    container_name: localstack
-    profiles:
-      - localstack
-    image: localstack/localstack:3.2.0
-    environment:
-      - DEBUG=1
-      - USE_SSL=0
-      - AWS_CBOR_DISABLE=1
-      - DOCKER_HOST=unix:///var/run/docker.sock
-      - HOSTNAME=localstack
-      - SERVICES=s3,sns,sqs
-      - AWS_DEFAULT_REGION=us-east-1
-    ports:
-      - '4566-4583:4566-4583'
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      #      - ./aws-samples/files:/tmp/localstack
-      - ./aws-reactive/script/localstack/s3/init-s3-bucket.sh:/docker-entrypoint-initaws.d/init-s3-bucket.sh
-      - ./aws-reactive/script/localstack/snssqs/init-sns-sqs.sh:/docker-entrypoint-initaws.d/init-sns-sqs.sh
-
-  mailcatcher:
-    container_name: mailcatcher
-    image: schickling/mailcatcher
-    ports:
-      - '1080:1080'
-      - '1025:1025'
-    networks:
-      - backend
-    healthcheck:
-      test: [ "CMD", "wget", "--spider" , "http://mailcatcher:1080" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
   testservice:
     container_name: testservice
     profiles:
@@ -177,8 +232,6 @@ services:
       context: postman_collection
       dockerfile: test.Dockerfile
     image: tuhin47/testservice:${IMAGE_TAG}
-    restart: 'no'
-    #    command: newman run Microservice_Collection.postman_collection.json --delay-request=500 --iteration-count=2 --bail
     networks:
       - backend
 

@@ -3,7 +3,7 @@ package me.tuhin47.orderservice.model;
 import jakarta.persistence.*;
 import lombok.*;
 import me.tuhin47.config.redis.RedisUserService;
-import me.tuhin47.config.redis.UserRedis;
+import me.tuhin47.config.security.AuthenticatedUser;
 import me.tuhin47.entity.audit.UserDateAudit;
 import me.tuhin47.entity.security.IOwner;
 import me.tuhin47.utils.RoleUtils;
@@ -47,7 +47,7 @@ public class Order extends UserDateAudit<String> implements IOwner {
 
     @Override
     public boolean isOwner() {
-        UserRedis currentUser = RedisUserService.getCurrentUser();
+        AuthenticatedUser currentUser = RedisUserService.getCurrentUser();
         if (currentUser == null) {
             return false;
         }

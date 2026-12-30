@@ -1,5 +1,7 @@
 package me.tuhin47.auth.security.oauth2.user;
 
+import me.tuhin47.auth.security.oauth2.SocialProvider;
+
 import java.util.Map;
 
 public class FacebookOAuth2UserInfo extends OAuth2UserInfo {
@@ -35,5 +37,10 @@ public class FacebookOAuth2UserInfo extends OAuth2UserInfo {
 			}
 		}
 		return null;
+	}
+
+	@Override
+	public SocialProvider getProvider() {
+		return SocialProvider.FACEBOOK;
 	}
 }

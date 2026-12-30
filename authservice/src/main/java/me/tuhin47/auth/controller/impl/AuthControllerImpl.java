@@ -16,6 +16,7 @@ import me.tuhin47.auth.service.MenuService;
 import me.tuhin47.auth.service.UserService;
 import me.tuhin47.auth.util.GeneralUtils;
 import me.tuhin47.config.annotations.CurrentUser;
+import me.tuhin47.config.security.AuthenticatedUser;
 import me.tuhin47.config.redis.UserRedis;
 import me.tuhin47.jwt.TokenProvider;
 import org.springframework.http.HttpStatus;
@@ -62,8 +63,9 @@ public class AuthControllerImpl implements AuthController {
 
     @Override
     @PostMapping("/verify")
-    public ResponseEntity<?> verifyCode(@NotEmpty @RequestBody String code, @CurrentUser UserRedis userRedis) {
+    public ResponseEntity<?> verifyCode(@NotEmpty @RequestBody String code, @CurrentUser AuthenticatedUser user) {
 
+        UserRedis userRedis = userService.findUserByEmail(user.getEmail());
         if (false /*!verifier.isValidCode(userRedis.getSecret(), code)*/) {
             return new ResponseEntity<>(new ApiResponse(false, "Invalid Code!"), HttpStatus.BAD_REQUEST);
         }
@@ -73,13 +75,13 @@ public class AuthControllerImpl implements AuthController {
 
     @Override
     @GetMapping("/user/me")
-    public ResponseEntity<?> getCurrentUser(@CurrentUser UserRedis userRedis) {
-        return ResponseEntity.ok(userService.getJwtAuthenticationResponse(userRedis.getEmail()));
+    public ResponseEntity<?> getCurrentUser(@CurrentUser AuthenticatedUser user) {
+        return ResponseEntity.ok(userService.getJwtAuthenticationResponse(user.getEmail()));
     }
 
     @Override
     @GetMapping(value = "/users/summaries", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Stream<UserInfo>> findAllUserSummaries(@CurrentUser UserRedis userRedis) {
+    public ResponseEntity<Stream<UserInfo>> findAllUserSummaries(@CurrentUser AuthenticatedUser user) {
         log.info("retrieving all users summaries");
 
         return ResponseEntity.ok(userService.findAll()
@@ -88,7 +90,7 @@ public class AuthControllerImpl implements AuthController {
     }
 
     @Override
-    public ResponseEntity<Set<MenuDto>> getAuthMenus(@CurrentUser UserRedis userRedis) {
-        return new ResponseEntity<>(menuService.getMenusByUser(userRedis), HttpStatus.OK);
+    public ResponseEntity<Set<MenuDto>> getAuthMenus(@CurrentUser AuthenticatedUser user) {
+        return new ResponseEntity<>(menuService.getMenusByUser(user), HttpStatus.OK);
     }
 }

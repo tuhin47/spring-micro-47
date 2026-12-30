@@ -1,9 +1,36 @@
+domain: ${DOMAIN_SCHEME:http}://${DOMAIN_NAME:gateway}:${DOMAIN_PORT:8888}
+keycloak-issuer-uri: ${domain}/${KC_HTTP_RELATIVE_PATH:sso}/realms/tuhin47
+client-id: tuhin47-confidential
+client-secret: secret
+
 spring:
   application:
     name: API-GATEWAY
   config:
     import: configserver:${CONFIG_SERVER_URL:http://localhost:9296}
+  security:
+    oauth2:
+      client:
+        provider:
+          tuhin47:
+            issuer-uri: ${keycloak-issuer-uri}
+        registration:
+          tuhin47:
+            redirect-uri: ${domain}/login/oauth2/code/tuhin47
+            provider: tuhin47
+            authorization-grant-type: authorization_code
+            client-id: ${client-id}
+            client-secret: ${client-secret}
+            scope: openid,profile,email,offline_access
 
+authorities-mapping:
+  issuers:
+    - uri: ${keycloak-issuer-uri}
+      claims:
+        - jsonPath: $.realm_access.roles
+        - jsonPath: $.resource_access.*.roles
+logout:
+  post-logout-redirect-uri: ${FRONTEND_URL:http://localhost:4200}/home
 origins:
   allowedOrigins: ${ALLOWED_ORIGINS:http://localhost:4200}
 management:
@@ -24,3 +51,4 @@ management:
   endpoint:
     health:
       show-details: always
+
