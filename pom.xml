@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>me.tuhin47</groupId>
     <artifactId>all-services</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
     <packaging>pom</packaging>
 
     <parent>
@@ -92,7 +92,7 @@
                         <ENVIRONMENT>production</ENVIRONMENT>
                         <EUREKA_CONTEXT_PATH>/registry</EUREKA_CONTEXT_PATH>
                         <EUREKA_SERVER_ADDRESS>http://serviceregistry:8761/registry/eureka</EUREKA_SERVER_ADDRESS>
-                        <IMAGE_TAG>0.8.0</IMAGE_TAG>
+                        <IMAGE_TAG>0.9.0</IMAGE_TAG>
                         <KC_HTTP_RELATIVE_PATH>sso</KC_HTTP_RELATIVE_PATH>
                         <KEYCLOAK_ADMIN_PASSWORD>admin</KEYCLOAK_ADMIN_PASSWORD>
                         <LOGSTASH_HOST>logstash</LOGSTASH_HOST>
